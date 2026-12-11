@@ -51,6 +51,8 @@ async function send(text){
   const w=add('a','<span class="wait">답을 만들고 있어요</span>');
   const r=await fetch('/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text,session_id:sid,files:sent.map(({url,...f})=>f)})}).then(r=>r.json());
   sid=r.session_id||sid;w.innerHTML=marked.parse(r.answer||'');paint(w);
+  // 로그인 링크를 같은 창에서 열면 이 대화(세션)를 잃으니 새 탭으로 연다.
+  w.querySelectorAll('a').forEach(a=>{a.target='_blank';a.rel='noopener';});
   const m=document.createElement('div');m.className='meta';m.textContent=`응답 ${(r.ms/1000).toFixed(1)}초`;log.appendChild(m);
   if(!window.__rec)log.scrollTop=log.scrollHeight;return r;
 }
