@@ -21,13 +21,13 @@ body{font-family:P,sans-serif;color:#15201A;letter-spacing:-.02em;word-break:kee
 .layer{position:absolute;inset:0;visibility:hidden;overflow:hidden}
 /* 장면 제목 */
 .hg{position:absolute;left:0;top:0;width:1100px;height:1080px;display:none}
-.label{position:absolute;left:140px;top:150px;font-size:30px;font-weight:700;padding:10px 22px;border-radius:999px;background:rgba(255,255,255,.78)}
-.head{position:absolute;left:140px;top:222px;font-size:96px;line-height:1.14;font-weight:850;letter-spacing:-.045em;white-space:nowrap}
+.label{position:absolute;left:140px;top:118px;font-size:30px;font-weight:700;padding:10px 22px;border-radius:999px;background:rgba(255,255,255,.78)}
+.head{position:absolute;left:140px;top:190px;font-size:96px;line-height:1.14;font-weight:850;letter-spacing:-.045em;white-space:nowrap}
 .ln{display:block;overflow:hidden;padding-bottom:6px}
 .ln>span{display:inline-block}
 .mark{background:linear-gradient(transparent 62%,#fff 62%) no-repeat;background-size:var(--mw,0%) 100%}
-.sub{position:absolute;left:144px;top:480px;font-size:33px;line-height:1.5;font-weight:600;color:rgba(21,32,26,.74)}
-.tools{position:absolute;left:140px;top:604px;display:flex;gap:12px;flex-wrap:wrap;width:900px}
+.sub{position:absolute;left:144px;top:448px;font-size:33px;line-height:1.5;font-weight:600;color:rgba(21,32,26,.74)}
+.tools{position:absolute;left:140px;top:572px;display:flex;gap:12px;flex-wrap:wrap;width:900px}
 .tool{font:700 24px/1 D2,monospace;padding:13px 18px;border-radius:12px;background:#14502F;color:#9FE0B6;letter-spacing:0}
 /* 폰 */
 #phone{position:absolute;left:1190px;top:35px;width:560px;height:1010px;border-radius:66px;background:#101412;padding:14px;box-shadow:0 40px 90px rgba(10,40,25,.28)}
@@ -98,13 +98,16 @@ body{font-family:P,sans-serif;color:#15201A;letter-spacing:-.02em;word-break:kee
 .strip{position:absolute;left:0;top:0;overflow:hidden;border-radius:8px;display:none;transform-origin:0 0;box-shadow:0 12px 30px rgba(10,40,25,.25);background:#fff}
 .strip img{position:absolute;left:0;display:block;max-width:none}
 /* 강조 문구 */
-.co{position:absolute;left:140px;top:858px;width:820px;display:none}
-.co .s{font-size:34px;font-weight:750;color:rgba(21,32,26,.72)}
-.co .b{font-size:116px;font-weight:880;letter-spacing:-.045em;line-height:1.04;font-variant-numeric:tabular-nums;white-space:nowrap}
-.co .b.m{font-size:88px}
-.co .x{font-size:34px;font-weight:750;margin-top:8px}
-.co .n{font-size:25px;font-weight:650;color:rgba(21,32,26,.62);margin-top:16px}
-.co .gap{height:26px}
+.co{position:absolute;left:140px;bottom:46px;min-width:560px;max-width:830px;display:none;background:rgba(255,255,255,.93);border-radius:30px;padding:22px 36px 26px;box-shadow:0 26px 60px rgba(10,40,25,.16);transform-origin:0 100%}
+.co .hd{display:flex;align-items:center;gap:12px;font-size:24px;font-weight:800;color:#14502F;letter-spacing:-.02em;padding-bottom:14px;margin-bottom:12px;border-bottom:2px solid #E3EEE7}
+.co .hd .av{width:38px;height:38px;border-radius:11px}
+.co .hd .tq{width:38px;height:38px;border-radius:11px;background:#EAF3ED;display:grid;place-items:center;flex:none}
+.co .s{font-size:30px;font-weight:750;color:rgba(21,32,26,.7)}
+.co .b{font-size:100px;font-weight:880;letter-spacing:-.045em;line-height:1.04;font-variant-numeric:tabular-nums;white-space:nowrap}
+.co .b.m{font-size:72px}
+.co .x{font-size:30px;font-weight:750;margin-top:6px}
+.co .n{font-size:23px;font-weight:650;color:rgba(21,32,26,.6);margin-top:12px}
+.co .gap{height:14px}
 /* 첫 장면, 재실행, 끝 화면 */
 .dk{color:#fff}
 .k1{position:absolute;left:150px;font-weight:850;letter-spacing:-.045em;white-space:nowrap}
@@ -389,8 +392,11 @@ function fmtLike(src, v) {
   return m[1] + s + m[3];
 }
 const numOf = (src) => { const m = src.match(/^(\D*?)(\d[\d,]*\.?\d*)/); return m ? parseFloat(m[2].replace(/,/g, '')) : null; };
+const TQ = '<svg width="22" height="22" viewBox="0 0 22 22">' + [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => `<rect x="${(i % 3) * 7.5}" y="${Math.floor(i / 3) * 7.5}" width="6" height="6" rx="1.4" fill="#1E6B41" fill-opacity="${[1, .55, .2, .2, 1, .55, .55, .2, 1][i]}"/>`).join('') + '</svg>';
 function callout(t0, t1, o) {
   const el = h('div', 'co', '', over);
+  // 머리글: 에이전트 답에서 나온 숫자는 폰 채팅과 같은 아이콘, 응답 시간은 생각 중 네모 아이콘
+  const hd = h('div', 'hd', `${o.time ? `<span class="tq">${TQ}</span>` : `<span class="av">${SV.av(22)}</span>`}${o.hd}`, el);
   const lines = [];
   const add = (cls, text) => { const ln = h('div', 'ln', '', el); lines.push({ sp: h('span', cls, text, ln), text, cls }); };
   (o.rows || [[o.s, o.b]]).forEach(([s, b], i) => { if (i) h('div', 'gap', '', el); if (s) add('s', s); add('b' + (o.mid ? ' m' : ''), b); });
@@ -399,10 +405,12 @@ function callout(t0, t1, o) {
   cue(t0 + .05, 'whoosh', .3); cue(t0 + .25, 'pop', .7);
   U.push((t) => {
     const v = t >= t0 && t < t1 + .3; el.style.display = v ? 'block' : 'none'; if (!v) return;
-    if (o.y) el.style.top = o.y + 'px';
-    el.style.transform = 'translateY(-50%)'; el.style.opacity = 1 - pr(t, t1, .3, E.inOut);
+    const pin = E.back(clamp((t - t0) / .45)), pout = pr(t, t1, .3, E.inOut);
+    el.style.opacity = clamp(pin * 1.6) * (1 - pout);
+    el.style.transform = `translateY(${(1 - clamp(pin)) * 40 + pout * 20}px) scale(${.94 + .06 * pin})`;
+    fadeUp(hd, pr(t, t0 + .08, .35), 10);
     lines.forEach((l, i) => {
-      lineIn(l.sp, pr(t, t0 + .05 + i * .09, .55));
+      lineIn(l.sp, pr(t, t0 + .15 + i * .09, .55));
       if (o.count !== false && l.cls.startsWith('b')) { const n = numOf(l.text); if (n != null) l.sp.textContent = fmtLike(l.text, n * pr(t, t0 + .15, cd)); }
     });
   });
@@ -543,7 +551,7 @@ const S1 = T;
   SCR.push({ t: sendAt, mode: 'follow' }, { t: rt, els });
   cam(rt, .7, READ(els, ZR, rt));
   markAt(m.marks[0], rt + 1.0);
-  callout(rt + .35, rt + 3.9, { s: '캡처에서 읽은 보유 종목', b: '5종목', x: '예수금 합계 500만 원', n: '계좌번호는 옮겨 적지 않아요', y: 640 });
+  callout(rt + .35, rt + 3.9, { s: '캡처에서 읽은 보유 종목', b: '5종목', x: '예수금 합계 500만 원', n: '계좌번호는 옮겨 적지 않아요', hd: '캡처 판독' });
   T = rt + .7 + 3.4 + .1;
 }
 
@@ -557,14 +565,14 @@ function scenario(o) {
   [...o.ask].forEach((_, i) => { if (i % 2 === 0) cue(typeS + i * typeD / o.ask.length, 'key', .5); }); cue(sendAt, 'send', 1);
   userMsg(sendAt + .05, o.ask);
   const m = aiMsg({ at: sendAt + .45, idx: o.idx, label: o.think, tools: o.tools, thinkDur: o.thinkDur ?? 1.6, cps: o.cps, streamD: o.streamD ?? 2.2, marks: o.marks, link: o.link });
-  callout(m.at + .2, m.doneAt - .05, { s: '실제 응답 시간', b: m.sec.toFixed(1) + '초', n: '기다리는 시간은 빨리 감기로 줄였어요', countD: Math.max(.4, m.thinkDur - 1.0) });
+  callout(m.at + .2, m.doneAt - .05, { hd: '응답 시간', time: true, s: '실제로 걸린 시간', b: m.sec.toFixed(1) + '초', n: '기다리는 시간은 빨리 감기로 줄였어요', countD: Math.max(.4, m.thinkDur - 1.0) });
   let t = m.s1 + .35;
   for (const r of o.reads) {
     const els = () => r.els(m.md);
     SCR.push({ t, els });
     cam(t, .7, READ(els, Math.min(ZR, r.z ?? ZR), t));
     (r.marks || []).forEach((mi, k) => markAt(m.marks[mi], t + .75 + k * (r.gap ?? .35)));
-    if (r.co) callout(t + .35, t + .45 + r.hold, r.co);
+    if (r.co) callout(t + .35, t + .45 + r.hold, { hd: o.hd, ...r.co });
     if (r.fx2) r.fx2(t, m);
     t += .7 + r.hold;
   }
@@ -576,7 +584,7 @@ const NX = (el, sel) => { let e = el.nextElementSibling; while (e && !e.matches(
 const PS = (md, txt) => [...md.querySelectorAll('p')].find((p) => p.querySelector('strong') && p.querySelector('strong').textContent.includes(txt));
 
 scenario({
-  bg: '#BCE3F7', label: '02 · 자산 점검', lines: ['내 자산을', '<span class="mark">한 번에</span> 점검'], sub: '비중, 자산 배분, 업종, 손익,<br>쏠림 진단까지', tools: ['get_asset_overview'],
+  bg: '#BCE3F7', hd: '에이전트 계산', label: '02 · 자산 점검', lines: ['내 자산을', '<span class="mark">한 번에</span> 점검'], sub: '비중, 자산 배분, 업종, 손익,<br>쏠림 진단까지', tools: ['get_asset_overview'],
   ask: '내 자산 점검해 줘', idx: 2, think: '자산을 계산하는 중', cps: 430,
   marks: [['1.33억 원', '총자산'], ['-620만 원 (-4.62%)', '오늘 손익'], ['40.2%', '쏠림 진단'], ['35.5%', '쏠림 진단'], ['83.3%', '쏠림 진단'], ['75.7%', '쏠림 진단'], ['약 1,356만 원어치(77주)']],
   reads: [
@@ -588,7 +596,7 @@ scenario({
   ],
 });
 scenario({
-  bg: '#FFE68F', label: '03 · 리밸런싱', lines: ['목표 비중까지', '<span class="mark">사고팔 금액</span>'], sub: '종목별 조정 금액과 주식 수,<br>환전이 필요한 금액까지', tools: ['rebalance_to_target'],
+  bg: '#FFE68F', hd: '에이전트 계산', label: '03 · 리밸런싱', lines: ['목표 비중까지', '<span class="mark">사고팔 금액</span>'], sub: '종목별 조정 금액과 주식 수,<br>환전이 필요한 금액까지', tools: ['rebalance_to_target'],
   ask: '삼성전자 25%, SK하이닉스 20%, 엔비디아 15%, SCHD 20%, 현대차 10%, 현금 10%로 맞추려면?', idx: 3, think: '조정 금액을 계산하는 중', typeD: 2.0, cps: 380,
   marks: [['-2,021만 원 (약 113주)'], ['-2,068만 원 (약 17주)'], ['+1,752만 원 (약 386주)'], ['3,259만 원', '사야 할'], ['4,089만 원', '사야 할']],
   reads: [
@@ -597,7 +605,7 @@ scenario({
   ],
 });
 scenario({
-  bg: '#D8CFF8', label: '04 · 배당', lines: ['1년 배당금과', '<span class="mark">배당 목표</span>'], sub: '최근 1년 실제 지급 배당,<br>세후 월 배당 목표와 10년 계산', tools: ['get_dividend_plan'],
+  bg: '#D8CFF8', hd: '에이전트 계산', label: '04 · 배당', lines: ['1년 배당금과', '<span class="mark">배당 목표</span>'], sub: '최근 1년 실제 지급 배당,<br>세후 월 배당 목표와 10년 계산', tools: ['get_dividend_plan'],
   ask: '배당금 1년에 얼마야? 세후 월 100만 원 받으려면? 매달 50만 원씩 넣으면 10년 뒤는?', idx: 4, think: '배당을 계산하는 중', typeD: 1.8, cps: 460,
   marks: [['세후 281만 원'], ['10년 뒤  자산 2.26억 원   세후 월 배당 41만 원']],
   reads: [
@@ -606,7 +614,7 @@ scenario({
   ],
 });
 scenario({
-  bg: '#FFD2BC', label: '05 · 뉴스와 일정', lines: ['내 종목', '<span class="mark">뉴스와 일정</span>'], sub: '보유 종목 뉴스와<br>7일 안 실적·배당 일정', tools: ['get_holdings_news', 'get_holdings_schedule'],
+  bg: '#FFD2BC', hd: '에이전트가 모은 정보', label: '05 · 뉴스와 일정', lines: ['내 종목', '<span class="mark">뉴스와 일정</span>'], sub: '보유 종목 뉴스와<br>7일 안 실적·배당 일정', tools: ['get_holdings_news', 'get_holdings_schedule'],
   ask: '내 종목 뉴스랑 이번 주 일정 알려 줘', idx: 5, think: '뉴스와 일정을 모으는 중', cps: 460, thinkDur: 1.5,
   marks: [['1.8조 원어치'], ['479억 원 규모의 제조장비 공급 계약']],
   reads: [
@@ -614,7 +622,7 @@ scenario({
   ],
 });
 scenario({
-  bg: '#F9CBE0', label: '06 · 시장 분위기', lines: ['엑셀코스피', '<span class="mark">투자자 분위기</span>'], sub: '공포탐욕 지수, 이용자 매매,<br>실시간 채팅방까지', tools: ['get_investor_mood'],
+  bg: '#F9CBE0', hd: '에이전트가 모은 정보', label: '06 · 시장 분위기', lines: ['엑셀코스피', '<span class="mark">투자자 분위기</span>'], sub: '공포탐욕 지수, 이용자 매매,<br>실시간 채팅방까지', tools: ['get_investor_mood'],
   ask: '요즘 시장 분위기 어때?', idx: 6, think: '시장 분위기를 모으는 중', cps: 460, thinkDur: 1.5,
   marks: [['25점  공포'], ['58%가 매수'], ['3,547개']],
   reads: [
@@ -623,7 +631,7 @@ scenario({
   ],
 });
 scenario({
-  bg: '#BFEBD2', label: '07 · 회원 자산 불러오기', lines: ['엑셀코스피 회원은', '<span class="mark">로그인 한 번</span>'], sub: '「내 자산」에 등록해 둔<br>보유 종목을 불러와요', tools: ['import_excelkospi_assets'],
+  bg: '#BFEBD2', hd: '회원 연결', label: '07 · 회원 자산 불러오기', lines: ['엑셀코스피 회원은', '<span class="mark">로그인 한 번</span>'], sub: '「내 자산」에 등록해 둔<br>보유 종목을 불러와요', tools: ['import_excelkospi_assets'],
   ask: '엑셀코스피 자산 불러와 줘', idx: 7, think: '연결을 준비하는 중', cps: 300, thinkDur: 1.3, link: true,
   reads: [
     { els: (md) => [md.querySelector('.lcard')], z: 2.0, hold: 2.6, co: { s: '엑셀코스피 회원', b: '로그인 한 번', x: '보유 종목을 불러와 바로 점검', count: false, mid: true },
