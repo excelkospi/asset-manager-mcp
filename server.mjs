@@ -164,10 +164,18 @@ const pad = (s, n) => { const t = String(s); const w = [...t].reduce((a, c) => a
 const cut = (s, n) => { let out = ''; let w = 0; for (const c of String(s)) { const cw = /[ᄀ-￿]/.test(c) ? 2 : 1; if (w + cw > n) return `${out}…`; out += c; w += cw; } return out; };
 const chartLines = (items) => items.map((g) => `${pad(cut(g.label, 14), 15)}${bar(g.w)} ${share(g.w)}`);
 
-async function priced(holdings, cashIn) {
+// 모델이 목록을 글로 넘기거나 "300주"처럼 단위를 붙여도 받는다.
+const toNum = (v) => (typeof v === 'number' ? v : Number(String(v ?? '').replace(/[^\d.]/g, '')));
+function asList(v) {
+  if (typeof v === 'string') { try { v = JSON.parse(v); } catch { return []; } }
+  return Array.isArray(v) ? v.map((h) => ({ stock: h?.stock ?? h?.name, qty: toNum(h?.qty), avg_price: h?.avg_price == null || h?.avg_price === '' ? undefined : toNum(h.avg_price) })) : [];
+}
+
+async function priced(holdingsIn, cashIn) {
+  const holdings = asList(holdingsIn);
   if (!Array.isArray(holdings) || !holdings.length) return { error: '등록된 자산이 없어요. 증권사 앱 잔고 화면을 캡처해 올려 주시거나, 엑셀코스피 회원이면 「엑셀코스피 자산 불러와 줘」라고 말해 주세요.' };
   const { rows, unresolved, fx } = await valueHoldings(holdings.slice(0, 40));
-  const cash = Math.max(0, Number(cashIn) || 0);
+  const cash = Math.max(0, toNum(cashIn) || 0);
   if (!rows.length) return { error: ['계산할 수 있는 종목이 없어요.', ...unresolved.map((u) => `- ${u.input}: ${u.reason}`)].join('\n') };
   const stockTotal = rows.reduce((s, r) => s + r.valueKrw, 0);
   return { rows, unresolved, fx, cash, stockTotal, total: stockTotal + cash };
@@ -192,6 +200,11 @@ async function checkPortfolio({ holdings, cash_krw: cashIn, max_single_pct: maxI
   if (costed.length) out.push(`[누적 손익] ${gain >= 0 ? '+' : '-'}${man(Math.abs(gain))} (${pct(costKrw ? (gain / costKrw) * 100 : 0)}, 평단을 알려 준 ${costed.length}종목 기준)`);
   if (fx && rows.some((r) => r.market === 'US')) out.push(`[적용 환율] 1달러 ${fx.toLocaleString('ko-KR')}원`);
 
+  const bench = await Promise.all([['코스피', 'KOSPI', 'KR'], ['나스닥', '^IXIC', 'US'], ['S&P500', '^GSPC', 'US']].map(async ([label, code, market]) => {
+    try { const q = await getJson(`/api/quote?code=${encodeURIComponent(code)}&market=${market}`); return Number.isFinite(Number(q?.changePct)) ? `${label} ${pct(Number(q.changePct), 2)}` : null; } catch { return null; }
+  }));
+  const mine = stockTotal - dayPnl > 0 ? (dayPnl / (stockTotal - dayPnl)) * 100 : 0;
+  if (bench.some(Boolean)) out.push(`[오늘 벤치마크] 내 주식·코인 ${pct(mine, 2)} · ${bench.filter(Boolean).join(' · ')}`);
   const markets = groupShare([...rows, ...(cash ? [{ market: 'CASH', valueKrw: cash }] : [])], total, (r) => MARKET_LABEL[r.market]);
   const sectors = groupShare(rows, total, (r) => r.sector);
   out.push('', '[자산 비중]', ...chartLines(rows.slice(0, 10).map((r) => ({ label: r.name, w: r.valueKrw / total }))));
@@ -258,8 +271,10 @@ async function rebalance({ holdings, targets, cash_krw: cashIn, add_krw: addIn }
   const pool = total + add;
   const want = new Map();
   const unknown = [];
-  for (const t of Array.isArray(targets) ? targets : []) {
-    const w = Number(t?.pct) / 100;
+  let tlist = targets;
+  if (typeof tlist === 'string') { try { tlist = JSON.parse(tlist); } catch { tlist = []; } }
+  for (const t of Array.isArray(tlist) ? tlist : []) {
+    const w = toNum(t?.pct) / 100;
     if (!(w >= 0)) continue;
     const label = String(t?.stock || '').trim();
     if (['현금', '예수금', 'cash'].includes(label.toLowerCase())) { want.set('CASH', w); continue; }
@@ -302,7 +317,7 @@ async function rebalance({ holdings, targets, cash_krw: cashIn, add_krw: addIn }
 const TAX = 0.154;
 
 // 보유 종목 연 배당금·월별 흐름·배당 목표.
-async function dividendPlan({ holdings, target_monthly_krw: targetIn }) {
+async function dividendPlan({ holdings, target_monthly_krw: targetIn, snowball_years: yearsIn, monthly_invest_krw: investIn }) {
   const p = await priced(holdings);
   if (p.error) return p.error;
   const { rows, unresolved, fx, total } = p;
@@ -355,6 +370,19 @@ async function dividendPlan({ holdings, target_monthly_krw: targetIn }) {
     out.push('', `[배당 목표] 세후 월 ${man(target)}`);
     out.push(`지금 배당률(세후 ${(yieldNet * 100).toFixed(2)}%)이 그대로면 총 ${man(needTotal)}이 필요해요. 지금보다 ${man(Math.max(0, needTotal - total))} 더 필요해요.`);
     out.push(`지금 달성률 ${share(Math.min(1, (annual * (1 - TAX)) / 12 / target))}`);
+  }
+  const years = Math.min(30, Math.max(0, Math.round(Number(yearsIn) || 0)));
+  if (years > 0 && annual > 0) {
+    // 배당 스노우볼: 세후 배당을 다시 넣고 매달 새 돈을 더한다. 주가와 배당률은 지금 그대로라고 본다.
+    const invest = Math.max(0, Number(investIn) || 0);
+    const yieldNet = (annual * (1 - TAX)) / total;
+    let asset = total;
+    const marks = new Set([1, 3, 5, 10, 15, 20, 25, 30].filter((y) => y <= years).concat(years));
+    out.push('', `[배당 스노우볼] 세후 배당 재투자${invest ? ` + 매달 ${man(invest)} 추가` : ''}, 지금 배당률 그대로 가정`);
+    for (let y = 1; y <= years; y += 1) {
+      for (let m = 0; m < 12; m += 1) asset += asset * (yieldNet / 12) + invest;
+      if (marks.has(y)) out.push(`${pad(`${y}년 뒤`, 8)}자산 ${pad(man(asset), 12)} 세후 월 배당 ${man((asset * yieldNet) / 12)}`);
+    }
   }
   out.push(...unresolvedLines(unresolved), '', '세금은 배당소득세 15.4%로 계산했어요. 출처: 배당 엑셀코스피 excelkospi.ai');
   return out.join('\n');
@@ -500,12 +528,14 @@ const TOOLS = [
   {
     name: 'get_dividend_plan',
     title: '배당금',
-    description: '보유 종목에서 1년에 배당금이 얼마나 나오는지, 세후로 한 달에 얼마인지, 몇 월에 들어오는지, 종목별 배당률, 월 배당 목표까지 얼마가 더 필요한지 물을 때 쓴다. "내 배당금 얼마야?", "배당 언제 들어와?", "월 100만 원 배당 받으려면 얼마 필요해?" 같은 부탁에 쓴다. 한 번만 부른다.',
+    description: '보유 종목에서 1년에 배당금이 얼마나 나오는지, 세후로 한 달에 얼마인지, 몇 월에 들어오는지, 종목별 배당률, 월 배당 목표까지 얼마가 더 필요한지, 배당을 다시 넣으면 몇 년 뒤 얼마가 되는지(배당 스노우볼) 물을 때 쓴다. "내 배당금 얼마야?", "배당 언제 들어와?", "월 100만 원 배당 받으려면 얼마 필요해?", "매달 50만 원씩 넣으면 10년 뒤 배당은?" 같은 부탁에 쓴다. 한 번만 부른다.',
     inputSchema: {
       type: 'object',
       properties: {
         holdings: HOLDINGS_ARG,
         target_monthly_krw: { type: 'number', description: '세후 월 배당 목표(원). 말하지 않았으면 비운다' },
+        snowball_years: { type: 'number', description: '배당 스노우볼(배당 재투자) 몇 년치를 볼지. 1~30. 묻지 않았으면 비운다' },
+        monthly_invest_krw: { type: 'number', description: '스노우볼 계산에서 매달 더 넣을 돈(원). 말하지 않았으면 비운다' },
       },
       required: ['holdings'],
       additionalProperties: false,
@@ -567,6 +597,22 @@ const TOOLS = [
       ]);
       return `[공포탐욕]\n${mood}\n\n[엑셀코스피 이용자 매매]\n${flow}\n\n[실시간 채팅방]\n${chat}`;
     },
+  },
+  {
+    name: 'get_savings_rates',
+    title: '예금·적금 금리',
+    description: '여윳돈이나 비상금을 넣을 정기예금·적금 금리가 높은 곳을 찾을 때 쓴다. "12개월 예금 금리 제일 높은 데 어디야?", "적금 금리 순위 알려 줘" 같은 부탁에 쓴다. 은행연합회·저축은행중앙회 비교공시 기준 최고 금리 순으로 금융사, 상품명, 기본·최고 금리, 가입 방법을 돌려준다.',
+    inputSchema: { type: 'object', properties: { product: { type: 'string', enum: ['deposit', 'savings'], description: 'deposit 정기예금, savings 적금. 기본 deposit' }, months: { type: 'integer', enum: [6, 12, 24, 36], description: '가입 기간(개월). 기본 12' } }, additionalProperties: false },
+    annotations: { readOnlyHint: true },
+    run: ({ product, months }) => exkTool('get_savings_rates', { ...(product ? { product } : {}), ...(months ? { months } : {}) }),
+  },
+  {
+    name: 'get_apartment_price',
+    title: '아파트 실거래가',
+    description: '내 집이나 관심 아파트 단지의 최근 매매 실거래가를 물을 때 쓴다. "우리 아파트 요즘 얼마야?", "헬리오시티 최근 실거래가" 같은 부탁에 쓴다. 국토교통부 실거래 신고 자료로 최근 거래 일자·면적·층·가격과 동네 평당가를 돌려준다. 단지 하나씩 부른다.',
+    inputSchema: { type: 'object', properties: { apartment: { type: 'string', description: '아파트 단지 이름' }, region: { type: 'string', description: '같은 이름이 여러 곳일 때 지역. 예: 송파구' } }, required: ['apartment'], additionalProperties: false },
+    annotations: { readOnlyHint: true },
+    run: ({ apartment, region }) => exkTool('search_apartment_trades', { apartment: String(apartment || ''), ...(region ? { region: String(region) } : {}) }),
   },
 ];
 
