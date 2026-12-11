@@ -235,8 +235,8 @@ async function checkPortfolio({ holdings, cash_krw: cashIn, max_single_pct: maxI
   }
 
   const flags = [];
-  const top = rows[0];
-  if (top.valueKrw / total > maxSingle) flags.push({ kind: 'single', text: `한 종목 쏠림: ${top.name} ${share(top.valueKrw / total)} (기준 ${share(maxSingle)})` });
+  const heavy = rows.filter((r) => r.valueKrw / total > maxSingle);
+  heavy.forEach((r) => flags.push({ kind: 'single', text: `한 종목 쏠림: ${r.name} ${share(r.valueKrw / total)} (기준 ${share(maxSingle)})` }));
   const top3 = rows.slice(0, 3).reduce((s, r) => s + r.valueKrw, 0) / total;
   if (rows.length > 3 && top3 > MAX_TOP3) flags.push({ kind: 'top3', text: `상위 3종목 합계 ${share(top3)} (기준 ${share(MAX_TOP3)})` });
   if (sectors[0] && sectors[0].w > MAX_SECTOR && sectors[0].key !== '미국 주식') flags.push({ kind: 'sector', text: `업종 쏠림: ${sectors[0].key} ${share(sectors[0].w)} (기준 ${share(MAX_SECTOR)})` });
@@ -248,12 +248,15 @@ async function checkPortfolio({ holdings, cash_krw: cashIn, max_single_pct: maxI
   flags.forEach((f) => out.push(`- ${f.text}`));
   if (flags.length) {
     out.push('', '[비중을 맞추는 방법] 매수·매도 권유가 아니라 기준에 맞출 때 필요한 금액이에요');
-    if (top.valueKrw / total > maxSingle) {
-      const over = top.valueKrw - maxSingle * total;
-      const unitKrw = top.valueKrw / top.qty;
-      out.push(`- 줄이기: ${top.name} 약 ${man(over)}어치(${top.market === 'COIN' ? `${(over / unitKrw).toFixed(4)}개` : `${Math.ceil(over / unitKrw).toLocaleString('ko-KR')}주`})를 줄이면 ${share(maxSingle)}가 돼요`);
-      out.push(`- 채우기: 팔지 않고 다른 자산을 ${man(top.valueKrw / maxSingle - total)} 더 담으면 ${share(maxSingle)}로 내려가요`);
-      out.push(`- 나눠 넣기: 앞으로 넣는 돈을 ${top.name} 밖의 업종·자산에 넣어 천천히 맞출 수 있어요`);
+    heavy.forEach((r) => {
+      const over = r.valueKrw - maxSingle * total;
+      const unitKrw = r.valueKrw / r.qty;
+      out.push(`- 줄이기: ${r.name} 약 ${man(over)}어치(${r.market === 'COIN' ? `${(over / unitKrw).toFixed(4)}개` : `${Math.ceil(over / unitKrw).toLocaleString('ko-KR')}주`})를 줄이면 ${share(maxSingle)}가 돼요`);
+    });
+    if (heavy.length) {
+      const top = heavy[0];
+      out.push(`- 채우기: 팔지 않고 다른 자산을 ${man(top.valueKrw / maxSingle - total)} 더 담으면 ${top.name} 비중이 ${share(maxSingle)}로 내려가요`);
+      out.push(`- 나눠 넣기: 앞으로 넣는 돈을 ${heavy.map((r) => r.name).join('·')} 밖의 업종·자산에 넣어 천천히 맞출 수 있어요`);
     }
     if (flags.some((f) => f.kind === 'sector')) out.push(`- 업종 나누기: ${sectors[0].key} 밖의 업종이나 지수 ETF로 나누면 업종 쏠림이 줄어요`);
     if (flags.some((f) => f.kind === 'coin')) out.push('- 코인: 가격 변동이 커서 비중 상한을 따로 정해 두는 경우가 많아요');

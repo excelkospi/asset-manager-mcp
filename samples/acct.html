@@ -1,0 +1,19 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>
+body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;background:#f4f5f7;width:390px;color:#191f28}
+.top{background:#fff;padding:18px 20px 14px}.acct{font-size:13px;color:#6b7684}.tot{font-size:26px;font-weight:700;margin-top:6px}.pl{font-size:14px;margin-top:4px}
+.up{color:#e42939}.dn{color:#3182f6}.sum{display:flex;justify-content:space-between;font-size:13px;color:#4e5968;margin-top:12px}
+.tabs{display:flex;gap:18px;padding:12px 20px;background:#fff;border-top:1px solid #eee;font-size:15px;font-weight:600}.tabs span:first-child{border-bottom:2px solid #191f28;padding-bottom:6px}
+.row{background:#fff;margin-top:1px;padding:14px 20px;display:flex;justify-content:space-between}.nm{font-size:16px;font-weight:600}.sub{font-size:12.5px;color:#8b95a1;margin-top:3px}
+.r{text-align:right}.v{font-size:15px;font-weight:600}
+</style></head><body>
+<div class="top"><div class="acct" id="acct"></div><div class="tot" id="tot"></div><div class="pl" id="pl"></div>
+<div class="sum"><span id="cash"></span><span>주문가능</span></div></div>
+<div class="tabs"><span>잔고</span><span style="color:#8b95a1">체결</span><span style="color:#8b95a1">미체결</span></div>
+<div id="rows"></div>
+<script>
+const A = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+document.getElementById('acct').textContent=A.acct;document.getElementById('tot').textContent=A.tot;
+const pl=document.getElementById('pl');pl.textContent=A.pl;pl.className='pl '+(A.pl.startsWith('-')?'dn':'up');
+document.getElementById('cash').textContent='예수금 '+A.cash;
+document.getElementById('rows').innerHTML=A.rows.map(r=>`<div class="row"><div><div class="nm">${r[0]}</div><div class="sub">${r[1]} · 평균 ${r[2]}</div></div><div class="r"><div class="v">${r[3]}</div><div class="sub ${r[4].startsWith('-')?'dn':'up'}">${r[4]}</div></div></div>`).join('');
+</script></body></html>
