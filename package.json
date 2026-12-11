@@ -1,0 +1,9 @@
+{
+  "name": "asset-manager-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "직장인 자산관리 비서 MCP 서버 (Be My Agent 2026)",
+  "scripts": { "start": "node server.mjs" },
+  "engines": { "node": ">=20" }
+}
