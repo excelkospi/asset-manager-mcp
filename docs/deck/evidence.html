@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>직장인 자산관리 비서 — 증빙·설명 자료</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 표지 -->
+<section class="s" style="padding:0;background:var(--gd)">
+  <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:100% 36px,128px 100%"></div>
+  <div style="position:absolute;left:72px;top:60px;font-size:16px;font-weight:600;color:#fff;opacity:.82">2026 비 마이 에이전트 공모전 · 증빙·설명 자료</div>
+  <div style="position:absolute;left:72px;top:150px;width:760px;color:#fff">
+    <h1 style="font-size:52px;font-weight:800;letter-spacing:-.025em;line-height:1.2">직장인 자산관리 비서</h1>
+    <p style="margin-top:20px;font-size:19.5px;line-height:1.6;opacity:.9">기존 부분과 이번에 만든 부분, 외부 코드·데이터·모델·도구의 권리와 이용조건</p>
+  </div>
+  <table style="position:absolute;left:72px;bottom:56px;width:560px;border-collapse:collapse;color:#fff;font-size:15px">
+    <tr><td style="padding:9px 0;border-top:1px solid rgba(255,255,255,.22);width:128px;opacity:.7">팀 이름</td><td style="padding:9px 0;border-top:1px solid rgba(255,255,255,.22);font-weight:700">데브티</td></tr>
+    <tr><td style="padding:9px 0;border-top:1px solid rgba(255,255,255,.22);opacity:.7">작품명</td><td style="padding:9px 0;border-top:1px solid rgba(255,255,255,.22);font-weight:700">직장인 자산관리 비서</td></tr>
+    <tr><td style="padding:9px 0;border-top:1px solid rgba(255,255,255,.22);border-bottom:1px solid rgba(255,255,255,.22);opacity:.7">MCP 서버 소스</td><td style="padding:9px 0;border-top:1px solid rgba(255,255,255,.22);border-bottom:1px solid rgba(255,255,255,.22);font-family:D2Coding,monospace;font-size:13.5px">github.com/excelkospi/asset-manager-mcp</td></tr>
+  </table>
+</section>
+
+<!-- 기존과 새로 만든 부분 -->
+<section class="s">
+  <div class="top"><span class="cell">1</span><span class="sec">기존 부분과 이번에 만든 부분</span></div>
+  <h2>데이터는 기존 엑셀코스피, 에이전트와 MCP 서버는 새로 제작</h2>
+  <table class="t tight" style="margin-top:20px;font-size:14.5px">
+    <tr><th style="width:104px">구분</th><th style="width:330px">항목</th><th>내용</th></tr>
+    <tr><td><span class="tag" style="color:var(--mute);background:#F2F4F3;border-color:var(--line)">기존</span></td><td>엑셀코스피 서비스와 데이터</td><td>시세, 환율, 지수, 업종 분류, 최근 1년 실지급 배당, 종목 뉴스·사건, 경제·기업 일정, 공포탐욕 지수, 이용자 매매 흐름, 채팅방 분위기, 예적금 금리, 아파트 실거래가. 팀이 2026년 5월부터 운영하며 공개 API와 공개 MCP로 읽는다.</td></tr>
+    <tr><td><span class="tag" style="color:var(--mute);background:#F2F4F3;border-color:var(--line)">기존</span></td><td>엑셀코스피 회원 연결과 내 자산 읽기</td><td>로그인 링크와 연결 코드. 이번에는 연결 화면 문구에서 특정 비서 이름을 빼고 「AI 비서」로 바꿨다.</td></tr>
+    <tr><td><span class="tag">새로 만듦</span></td><td>직장인 자산관리 비서 Agent</td><td>Be My Agent 빌더 흐름(채팅 입력, 세션 컨텍스트, 에이전트, MCP 도구, 채팅 출력)과 지시문. 2026년 12월 11일 제작, v1.2 운영.</td></tr>
+    <tr><td><span class="tag">새로 만듦</span></td><td>잔고 캡처 자산 등록</td><td>지시문에 정한 규칙으로 모델이 캡처 여러 장을 읽고, 같은 종목은 수량을 합치고 평단은 수량 가중 평균한다.</td></tr>
+    <tr><td><span class="tag">새로 만듦</span></td><td>asset-manager MCP 서버</td><td>Node.js 기본 모듈만 쓴 Streamable HTTP MCP 서버. 도구 11개 중 계산 도구 6개(<code>get_asset_overview</code>, <code>rebalance_to_target</code>, <code>get_dividend_plan</code>, <code>get_holdings_news</code>, <code>get_holdings_schedule</code>, <code>get_investor_mood</code>)를 새로 작성했다.</td></tr>
+    <tr><td><span class="tag">새로 만듦</span></td><td>계산 공식</td><td>시장별 시세와 환율로 원화 합산, 자산 비중·자산 배분·업종 막대그래프, 쏠림 기준(한 종목 30%, 상위 3종목 70%, 업종 50%, 코인 20%), 실질 종목 수(1/HHI), 목표 비중 조정 금액, 배당소득세 15.4% 세후 배당, 배당 재투자 계산.</td></tr>
+    <tr class="sub"><td style="border-bottom:0"><span class="tag" style="color:var(--mute);background:#F2F4F3;border-color:var(--line)">연결</span></td><td style="border-bottom:0">엑셀코스피 공개 MCP 도구 5개</td><td style="border-bottom:0"><code>import_excelkospi_assets</code>, <code>get_stock_brief</code>, <code>get_market_briefing</code>, <code>get_savings_rates</code>, <code>get_apartment_price</code>는 엑셀코스피 공개 MCP 도구를 이 서버에서 그대로 부른다.</td></tr>
+  </table>
+  <div class="foot"><span><b>직장인 자산관리 비서</b> · 팀 데브티</span><span>2</span></div>
+</section>
+
+<!-- 권리와 이용조건 -->
+<section class="s">
+  <div class="top"><span class="cell">2</span><span class="sec">외부 코드·데이터·모델·도구의 권리와 이용조건</span></div>
+  <h2>외부 패키지 없는 서버, 공개 라이선스 폰트와 공공 데이터</h2>
+  <table class="t mid" style="margin-top:22px;font-size:15.5px">
+    <tr><th style="width:250px">항목</th><th style="width:440px">출처</th><th>권리·이용조건</th></tr>
+    <tr><td>MCP 서버 코드</td><td>팀 작성, Node.js 기본 모듈만 사용</td><td>팀 저작물, 공개 저장소</td></tr>
+    <tr><td>컨테이너 기본 이미지</td><td>node:22-alpine (Docker 공식 이미지)</td><td>Node.js MIT, Alpine Linux 패키지별 오픈소스 라이선스</td></tr>
+    <tr><td>언어 모델</td><td>claude-opus-5-5, Be My Agent 빌더 운영자 제공</td><td>Be My Agent 빌더 이용조건</td></tr>
+    <tr><td>시세·지수·환율·뉴스·일정·배당·이용자 지표</td><td>엑셀코스피(excelkospi.ai)</td><td>팀이 운영하는 서비스, 결과에 출처 표시</td></tr>
+    <tr><td>예적금 금리</td><td>은행연합회·저축은행중앙회 비교공시, 엑셀코스피 수집</td><td>공개 공시 자료, 출처 표시</td></tr>
+    <tr><td>아파트 실거래가</td><td>국토교통부 실거래가 공개시스템, 엑셀코스피 수집</td><td>공공데이터 이용 허락 범위, 출처 표시</td></tr>
+    <tr><td>시연용 잔고 캡처</td><td>팀이 만든 가상 증권사 화면(<code>samples/acct.html</code>)</td><td>실제 증권사 화면, 상표, 실계좌 정보를 쓰지 않음</td></tr>
+    <tr><td>시연 채팅 화면</td><td>팀 작성(<code>demo/</code>), Markdown 표시에 marked</td><td>marked MIT 라이선스</td></tr>
+    <tr><td style="border-bottom:0">글꼴</td><td style="border-bottom:0">Pretendard, D2Coding</td><td style="border-bottom:0">SIL Open Font License 1.1</td></tr>
+  </table>
+  <div class="foot"><span><b>직장인 자산관리 비서</b> · 팀 데브티</span><span>3</span></div>
+</section>
+
+<!-- 개인정보와 보안 -->
+<section class="s">
+  <div class="top"><span class="cell">3</span><span class="sec">개인정보와 보안</span></div>
+  <h2>모든 도구 읽기 전용, 비밀값 없는 MCP 서버</h2>
+  <table class="t big" style="margin-top:28px;font-size:17px">
+    <tr><th style="width:230px">항목</th><th>처리</th></tr>
+    <tr><td>주문과 계좌</td><td>MCP 도구 11개 모두 읽기 전용이다. 주문, 이체, 증권사 계좌 연결을 하지 않는다.</td></tr>
+    <tr><td>등록 자산</td><td>MCP 서버는 요청마다 받은 보유 종목으로 계산하고 버린다. 대화 이어 쓰기는 빌더 세션 컨텍스트가 맡는다.</td></tr>
+    <tr><td>캡처 속 개인정보</td><td>캡처에 보이는 계좌번호와 이름은 답에 옮겨 적지 않는다.</td></tr>
+    <tr><td>엑셀코스피 회원 연결</td><td>엑셀코스피 로그인 화면에서 이용자가 직접 「연결」을 눌러야 열리고, 보유 종목은 읽기만 한다.</td></tr>
+    <tr><td>취약점 검사</td><td>빌더 릴리스 검사에서 기본 이미지의 npm 취약점이 나와, 실행에 필요 없는 npm, yarn, corepack을 이미지에서 지우고 다시 통과했다.</td></tr>
+    <tr><td style="border-bottom:0">비밀값</td><td style="border-bottom:0">MCP 서버는 API 키나 토큰을 쓰지 않는다. 기획서, 영상, 저장소에 비밀번호, API 키, 토큰을 넣지 않았다.</td></tr>
+  </table>
+  <div class="foot"><span><b>직장인 자산관리 비서</b> · 팀 데브티</span><span>4</span></div>
+</section>
+
+</body>
+</html>

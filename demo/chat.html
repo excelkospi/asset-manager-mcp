@@ -1,0 +1,59 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>직장인 자산관리 비서</title>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+@font-face{font-family:"Pretendard";src:url("PretendardVariable.woff2") format("woff2");font-weight:45 920}
+@font-face{font-family:"D2Coding";src:url("D2Coding.woff2") format("woff2");font-weight:400}
+@font-face{font-family:"D2Coding";src:url("D2CodingBold.woff2") format("woff2");font-weight:700}
+:root{--g:#1E6B41;--gd:#14502F;--gl:#E9F4EC;--gm:#CFE5D6;--ink:#1B1F1D;--ink2:#4A524E;--mute:#646D68;--line:#DDE3DF}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Pretendard",-apple-system,"Apple SD Gothic Neo",sans-serif;background:#EEF1EF;color:var(--ink);-webkit-font-smoothing:antialiased;word-break:keep-all}
+.app{max-width:800px;margin:0 auto;height:100vh;display:flex;flex-direction:column;background:#F7F8F7;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+header{padding:16px 24px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:baseline;justify-content:space-between}
+header b{font-size:18px;font-weight:800;letter-spacing:-.01em}header span{font-size:13px;color:var(--mute)}
+#log{flex:1;overflow:auto;padding:22px 24px;display:flex;flex-direction:column;gap:14px}
+.m{max-width:90%;padding:12px 16px;border-radius:14px;font-size:15px;line-height:1.6}
+.u{align-self:flex-end;background:var(--g);color:#fff;border-bottom-right-radius:4px}
+.a{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}
+.a pre{background:#F4F6F5;border:1px solid #E7ECE9;border-radius:8px;padding:10px 12px;overflow:auto;margin:8px 0}
+.a pre code{font-family:"D2Coding",Menlo,monospace;font-size:13.5px;line-height:1.5}
+.a pre .bf{color:var(--g)}.a pre .be{color:#DCE3DF}
+.a code{font-family:"D2Coding",Menlo,monospace}
+.a table{border-collapse:collapse;font-size:14px;margin:8px 0;font-variant-numeric:tabular-nums}
+.a th{background:var(--gl);color:var(--gd);font-weight:700}
+.a td,.a th{border:1px solid var(--line);padding:5px 10px;text-align:left}
+.a p{margin:6px 0}.a h1,.a h2,.a h3{font-size:15.5px;margin:12px 0 4px}.a ul,.a ol{margin:4px 0;padding-left:20px}
+.a a{color:var(--g);font-weight:600}
+.thumbs{display:flex;gap:8px;margin-top:8px}.thumbs img{height:132px;border-radius:8px;border:1px solid rgba(255,255,255,.5);background:#fff}
+.wait{color:var(--mute);font-size:14px}
+.meta{align-self:flex-start;font-size:12px;color:var(--mute);margin:-8px 0 0 4px;font-variant-numeric:tabular-nums}
+form{display:flex;gap:8px;padding:12px 16px;background:#fff;align-items:center}
+#t{flex:1;font:inherit;font-size:15px;padding:11px 14px;border:1px solid #CBD3CE;border-radius:10px;outline:none}#t:focus{border-color:var(--g)}
+button{font:inherit;font-size:15px;font-weight:700;border:0;border-radius:10px;padding:11px 16px;background:var(--g);color:#fff;cursor:pointer}
+#att{background:var(--gl);color:var(--gd);border:1px solid var(--gm)}#f{display:none}
+#chips{font-size:13px;color:var(--ink2);padding:8px 18px 0;background:#fff;min-height:29px;border-top:1px solid var(--line)}
+</style></head><body><div class="app">
+<header><b>직장인 자산관리 비서</b><span>Be My Agent 운영 엔드포인트</span></header>
+<div id="log"></div><div id="chips"></div>
+<form id="fm"><button type="button" id="att">캡처 첨부</button><input id="f" type="file" accept="image/png,image/jpeg" multiple><input id="t" placeholder="메시지를 입력해 주세요" autocomplete="off"><button>보내기</button></form>
+</div><script>
+let sid=null,files=[];
+// 막대그래프 글자(█ 채움, ░ 빈칸)에 색만 입힌다. 글자와 숫자는 에이전트 답 그대로다.
+const paint=(el)=>el.querySelectorAll('pre code').forEach(c=>{c.innerHTML=c.innerHTML.replace(/█+/g,m=>`<span class="bf">${m}</span>`).replace(/░+/g,m=>`<span class="be">${'█'.repeat(m.length)}</span>`);});
+window.paint=paint;const log=document.getElementById('log');
+const add=(cls,html)=>{const d=document.createElement('div');d.className='m '+cls;d.innerHTML=html;log.appendChild(d);log.scrollTop=log.scrollHeight;return d;};
+document.getElementById('att').onclick=()=>document.getElementById('f').click();
+const attach=async(list)=>{files=await Promise.all([...list].map(f=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r({filename:f.name,mime_type:f.type,data_base64:fr.result.split(',')[1],url:fr.result});fr.readAsDataURL(f);})));document.getElementById('chips').textContent=files.map(f=>f.filename).join(', ')+' 첨부함';};
+window.attach=attach;document.getElementById('f').onchange=(e)=>attach(e.target.files);
+async function send(text){
+  const sent=files;files=[];document.getElementById('chips').textContent='';
+  add('u',(text?marked.parseInline(text):'')+(sent.length?'<div class="thumbs">'+sent.map(f=>`<img src="${f.url}">`).join('')+'</div>':''));
+  const w=add('a','<span class="wait">답을 만들고 있어요</span>');
+  const r=await fetch('/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text,session_id:sid,files:sent.map(({url,...f})=>f)})}).then(r=>r.json());
+  sid=r.session_id||sid;w.innerHTML=marked.parse(r.answer||'');paint(w);
+  const m=document.createElement('div');m.className='meta';m.textContent=`응답 ${(r.ms/1000).toFixed(1)}초`;log.appendChild(m);
+  if(!window.__rec)log.scrollTop=log.scrollHeight;return r;
+}
+window.send=send;
+document.getElementById('fm').onsubmit=(e)=>{e.preventDefault();const t=document.getElementById('t');const v=t.value.trim();if(!v&&!files.length)return;t.value='';send(v);};
+</script></body></html>

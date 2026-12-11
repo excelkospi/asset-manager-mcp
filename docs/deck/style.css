@@ -1,0 +1,57 @@
+@font-face{font-family:"Pretendard";src:url("PretendardVariable.woff2") format("woff2");font-weight:45 920}
+@font-face{font-family:"D2Coding";src:url("D2Coding.woff2") format("woff2");font-weight:400}
+@font-face{font-family:"D2Coding";src:url("D2CodingBold.woff2") format("woff2");font-weight:700}
+@page{size:1280px 720px;margin:0}
+:root{--g:#1E6B41;--gd:#14502F;--gl:#E9F4EC;--gm:#CFE5D6;--ink:#1B1F1D;--ink2:#4A524E;--mute:#646D68;--line:#DDE3DF;--grid:#EEF1EF;--up:#D23A2E;--down:#2F62C9}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#fff}
+body{font-family:"Pretendard",-apple-system,"Apple SD Gothic Neo",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;word-break:keep-all;line-height:1.5}
+.s{width:1280px;height:720px;position:relative;overflow:hidden;page-break-after:always;break-after:page;padding:52px 64px 0;
+ background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:100% 36px,128px 100%;background-position:0 -1px,-1px 0}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.cell{font:700 13.5px/1 "Pretendard";color:var(--g);border:1.5px solid var(--g);padding:5px 8px;border-radius:4px;background:#fff;min-width:28px;text-align:center}
+.sec{font:600 14.5px/1 "Pretendard";color:var(--mute)}
+h2{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.24}
+h2 em{font-style:normal;color:var(--g)}
+.foot{position:absolute;left:64px;right:64px;bottom:22px;display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:var(--mute)}
+.foot b{color:var(--g);font-weight:700}
+.row{display:flex;gap:16px}
+.col{display:flex;flex-direction:column;gap:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.card.g{background:var(--gl);border-color:var(--gm)}
+.card.dark{background:var(--gd);border-color:var(--gd);color:#fff}
+.tile .n{font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.tile .n small{font-size:18px;font-weight:700;margin-left:3px;letter-spacing:0}
+.tile .l{font-size:16px;margin-top:7px;font-weight:700}
+.tile .d{font-size:14px;color:var(--mute);margin-top:3px;line-height:1.4}
+.tile.hl .n{color:var(--g)}
+.tag{display:inline-block;white-space:nowrap;font-size:13.5px;font-weight:700;color:var(--g);background:var(--gl);border:1px solid var(--gm);border-radius:4px;padding:3px 8px}
+ul.b{list-style:none}
+ul.b li{position:relative;padding-left:15px;font-size:16px;color:var(--ink2);margin:6px 0;line-height:1.48}
+ul.b li:before{content:"";position:absolute;left:0;top:10px;width:6px;height:6px;background:var(--g);border-radius:1px}
+ul.b li b{color:var(--ink)}
+table.t{width:100%;border-collapse:collapse;font-size:15.5px;background:#fff}
+table.t th{background:var(--g);color:#fff;font-weight:700;text-align:left;padding:9px 12px;font-size:14.5px;white-space:nowrap}
+table.t td{border-bottom:1px solid var(--line);padding:9px 12px;vertical-align:top;color:var(--ink2);line-height:1.45}
+table.t td:first-child{font-weight:700;color:var(--ink)}
+table.t.tight td{padding:6.5px 12px}
+table.t.mid td{padding:12.5px 12px}
+table.t td.c,table.t th.c{text-align:center}
+table.t td.r,table.t th.r{text-align:right}
+table.t code,.mono{font-family:"D2Coding",Menlo,monospace;font-size:.93em;color:var(--ink)}
+table.t td.nw{white-space:nowrap}
+table.t tr.sub td{background:#FAFBFA}
+table.t.big td{padding:20px 14px;line-height:1.55}
+table.t.big th{padding:11px 14px;font-size:15px}
+table.t.goal td:nth-child(2){font-weight:700;color:var(--ink)}
+.shot{border:1px solid var(--line);border-radius:10px;display:block;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.src{font-size:13px;color:var(--mute);line-height:1.4}
+.num{font-variant-numeric:tabular-nums}
+.k{color:var(--g);font-weight:700}
+.step{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--g);color:#fff;font-weight:800;font-size:14px;flex:none}
+pre.code{font-family:"D2Coding",Menlo,monospace;font-size:14.5px;line-height:1.6;background:#F4F6F5;border:1px solid var(--line);border-radius:10px;padding:16px 18px;color:var(--ink);white-space:pre}
+pre.code .c{color:var(--mute)}
+pre.code .h{color:var(--g);font-weight:700}
+.lbl{font-size:13.5px;font-weight:700;color:var(--mute);margin-bottom:8px}
+table.t.mid.sc td{padding:10px 12px}
+table.t.f6 td{padding:8.5px 12px}

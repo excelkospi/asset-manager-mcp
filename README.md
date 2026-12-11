@@ -21,3 +21,17 @@
 ```sh
 MCP_PORT=8000 node server.mjs
 ```
+
+## 저장소 구성
+
+| 경로 | 내용 |
+|---|---|
+| `server.mjs`, `Dockerfile` | MCP 서버. Be My Agent 빌더에 Git 소스 빌드로 배포 |
+| `agent-instructions.md` | 빌더 에이전트 지시문 |
+| `samples/` | 시연용 가상 잔고 캡처와 그 화면(`acct.html`). 실제 증권사 화면과 계좌 정보가 아니다 |
+| `demo/` | 시연 영상용 로컬 채팅 화면. API 키는 환경 변수로만 받는다 |
+| `docs/deck/` | 기획(제안)서와 증빙·설명 자료 HTML 원본 |
+
+```sh
+AGENT_ENDPOINT=<운영 엔드포인트>/agent/v1/run AGENT_API_KEY=<API 키> node demo/server.mjs
+```
