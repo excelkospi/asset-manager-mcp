@@ -91,7 +91,9 @@ body{font-family:P,sans-serif;color:#15201A;letter-spacing:-.02em;word-break:kee
 .cap{position:absolute;left:0;top:0;display:none;transform-origin:50% 50%}
 .cap .im{position:relative;width:100%;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 26px 60px rgba(10,40,25,.25)}
 .cap .im img{display:block;width:100%}
-.cap .pill{position:absolute;left:0;top:-58px;font-size:24px;font-weight:800;padding:9px 18px;border-radius:999px;background:#14502F;color:#fff;white-space:nowrap}
+.cap .pill{position:absolute;left:0;top:-78px;font-size:34px;font-weight:800;letter-spacing:-.03em;padding:12px 26px;border-radius:999px;background:#14502F;color:#fff;white-space:nowrap;box-shadow:0 12px 28px rgba(10,40,25,.22)}
+.cap .pill small{font-size:24px;font-weight:700;color:#9FE0B6;margin-left:10px}
+.cap .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 .scan{position:absolute;left:0;right:0;height:3px;background:#1E6B41;display:none}
 .band{position:absolute;left:0;right:0;height:90px;background:linear-gradient(rgba(30,107,65,0),rgba(30,107,65,.16));display:none}
 .rbox{position:absolute;left:3%;right:3%;border:3px solid #1E6B41;border-radius:10px;display:none}
@@ -210,7 +212,7 @@ const chat = h('div', 'chat', '', chatvp);
 const inwrap = h('div', 'inwrap', '', screen);
 const inbar = h('div', 'inbar', '', inwrap);
 const tray = h('div', 'tray', '', inbar);
-const trayImgs = ['assets/balance-1.png', 'assets/balance-2.png'].map((s) => { const i = h('img', '', null, tray); i.src = s; return i; });
+const trayImgs = ['assets/capture-1.png', 'assets/capture-2.png'].map((s) => { const i = h('img', '', null, tray); i.src = s; return i; });
 const inrow = h('div', 'inrow', '', inbar);
 h('span', 'plus', '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3E4843" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', inrow);
 const tx = h('div', 'tx ph', '메시지 입력', inrow);
@@ -422,14 +424,15 @@ function capCard(src, label) {
   const c = h('div', 'cap', '', world);
   const pill = h('div', 'pill', label, c);
   const im = h('div', 'im', '', c); h('img', '', null, im).src = src;
-  const band = h('div', 'band', '', im), scan = h('div', 'scan', '', im);
-  const o = { c, pill, im, src, band, scan, rect: null };
+  const band = h('div', 'band', '', im), scan = h('div', 'scan', '', im), flash = h('div', 'flash', '', im);
+  const o = { c, pill, im, src, band, scan, flash, rect: null };
   caps.push(o); return o;
 }
-const RATIO = 2240 / 1560;
+// 캡처는 가상 잔고 화면(390x560)에 상태 표시줄과 앱 머리(위 99), 홈 표시줄(아래 34)을 붙인 모양이다. capture-frame.html 로 만든다.
+const RATIO = 2772 / 1560;
 const ROWS = [
-  [['cash', .171, .221], ['삼성', .329, .449], ['SK', .449, .569], ['현대', .569, .687]],
-  [['cash', .171, .221], ['NVDA', .329, .449], ['SCHD', .449, .569]],
+  [['cash', 0.281, 0.3214], ['삼성', 0.4087, 0.5057], ['SK', 0.5057, 0.6027], ['현대', 0.6027, 0.698]],
+  [['cash', 0.281, 0.3214], ['NVDA', 0.4087, 0.5057], ['SCHD', 0.5057, 0.6027]],
 ];
 let hgPrev = null;
 function nextHead(o) { const r = headline(o); if (hgPrev) hgPrev.end = o.start - .1; hgPrev = r; return r; }
@@ -466,8 +469,8 @@ const S1 = T;
 
 // ---------- 1. 잔고 캡처 등록 ----------
 {
-  const S = T; bgScene(S, '#BFEBD2');
-  const c0 = capCard('assets/balance-1.png', '국내 계좌'), c1 = capCard('assets/balance-2.png', '미국 계좌');
+  bgScene(T, '#BFEBD2'); const S = T + .25;   // 배경이 화면을 다 덮은 뒤 캡처가 찍힌다
+  const c0 = capCard('assets/capture-1.png', '○○증권 계좌 1'), c1 = capCard('assets/capture-2.png', '△△증권 계좌 2 <small>미국 주식</small>');
   const A = [{ x: 520, y: 260, w: 390, r: -5 }, { x: 1000, y: 300, w: 390, r: 5 }];
   const B = [{ x: 330, y: 262, w: 390, r: -4 }, { x: 760, y: 300, w: 390, r: 4 }];
   const SCN = [{ x: 150, y: 360, w: 330, r: 0 }, { x: 520, y: 360, w: 330, r: 0 }];
@@ -477,12 +480,12 @@ const S1 = T;
   const ask = '잔고 화면 캡처예요. 보유 종목 정리해 줘';
   const typeS = S + 3.1, typeD = 1.3, sendAt = typeS + typeD + .2;
   TYP.push({ s: typeS, d: typeD, send: sendAt, text: ask }); SENDS.push(sendAt); TRAY.off = sendAt;
-  cue(pop[0], 'pop', .9); cue(pop[1], 'pop', .9); cue(PHONE_IN, 'whoosh', .8); cue(fly[0], 'fly', .9); cue(fly[1], 'fly', .7); cue(TRAY.arrive[0], 'pop', .8); cue(TRAY.arrive[1], 'pop', .8);
+  cue(pop[0], 'shutter', 1); cue(pop[1], 'shutter', .9); cue(pop[0] + .3, 'pop', .6); cue(pop[1] + .3, 'pop', .6); cue(PHONE_IN, 'whoosh', .8); cue(fly[0], 'fly', .9); cue(fly[1], 'fly', .7); cue(TRAY.arrive[0], 'pop', .8); cue(TRAY.arrive[1], 'pop', .8);
   [...ask].forEach((_, i) => cue(typeS + i * typeD / ask.length, 'key', .5)); cue(sendAt, 'send', 1);
   cam(0, .01, OVER);
   cam(S + 2.45, .6, BOTTOM());
   cam(sendAt, .5, OVER);
-  const um = userMsg(sendAt + .05, ask, ['assets/balance-1.png', 'assets/balance-2.png']);
+  const um = userMsg(sendAt + .05, ask, ['assets/capture-1.png', 'assets/capture-2.png']);
   const m = aiMsg({ at: sendAt + .45, idx: 1, label: '캡처 2장을 읽는 중', thinkDur: 3.5, cps: 110, marks: [['5,000,000원', '합계']] });
   nextHead({ start: sendAt + .5, label: '01 · 잔고 캡처 등록', lines: ['캡처 2장으로 자산 등록'], style: { top: '170px', fontSize: '74px' }, labelStyle: { top: '100px' } });
   const lift = [sendAt + .7, sendAt + .8], liftD = .65;
@@ -508,7 +511,7 @@ const S1 = T;
     POST.push((t) => {
       let g = null, show = true, sc = 1, op = 1, pill = 0;
       if (t < pop[i]) show = false;
-      else if (t < S + 1.15) { g = R(A[i]); const p = E.back(clamp((t - pop[i]) / .5)); sc = lerp(.55, 1, p); op = clamp(p * 1.6); pill = pr(t, pop[i] + .25, .3); }
+      else if (t < S + 1.15) { g = R(A[i]); const p = pr(t, pop[i], .45, E.out); sc = lerp(1.16, 1, p); op = clamp((t - pop[i]) / .08); pill = E.back(clamp((t - pop[i] - .3) / .4)); }
       else if (t < fly[i]) { g = mix(R(A[i]), R(B[i]), pr(t, S + 1.15, .6, E.inOut)); pill = 1 - pr(t, fly[i] - .2, .2); }
       else if (t < TRAY.arrive[i]) { const tr = wrect(trayImgs[i]); g = mix(R(B[i]), { x: tr.x, y: tr.y, w: tr.w, h: tr.h, r: 0 }, pr(t, fly[i], flyD, E.inOut), 160); }
       else if (t < lift[i]) show = false;
@@ -517,7 +520,8 @@ const S1 = T;
       c.c.style.display = show ? 'block' : 'none'; if (!show) { c.rect = null; return; }
       c.c.style.left = g.x + 'px'; c.c.style.top = g.y + 'px'; c.c.style.width = g.w + 'px';
       c.c.style.transform = `rotate(${g.r}deg) scale(${sc})`; c.c.style.opacity = op;
-      c.pill.style.opacity = pill; c.pill.style.transform = `translateY(${(1 - pill) * 12}px)`;
+      c.pill.style.opacity = clamp(pill); c.pill.style.transform = `translateY(${(1 - pill) * 14}px) scale(${.85 + .15 * pill})`; c.pill.style.transformOrigin = '0 100%';
+      c.flash.style.opacity = t >= pop[i] ? .95 * (1 - pr(t, pop[i] + .04, .32, E.out)) : 0;
       c.im.style.borderRadius = Math.max(8, g.w * .045) + 'px';
       c.rect = { x: g.x, y: g.y, w: g.w, h: g.w * RATIO };
       const [s0, d] = scanT[i], sp = (t - s0) / d;
@@ -551,8 +555,8 @@ const S1 = T;
   SCR.push({ t: sendAt, mode: 'follow' }, { t: rt, els });
   cam(rt, .7, READ(els, ZR, rt));
   markAt(m.marks[0], rt + 1.0);
-  callout(rt + .35, rt + 3.9, { s: '캡처에서 읽은 보유 종목', b: '5종목', x: '예수금 합계 500만 원', n: '계좌번호는 옮겨 적지 않아요', hd: '캡처 판독' });
-  T = rt + .7 + 3.4 + .1;
+  callout(rt + .35, rt + 4.7, { s: '캡처에서 읽은 보유 종목', b: '5종목', x: '예수금 합계 500만 원', n: '계좌번호는 옮겨 적지 않아요', hd: '캡처 판독' });
+  T = rt + .7 + 4.2 + .1;
 }
 
 // ---------- 2~7. 대화 장면 ----------
@@ -565,16 +569,17 @@ function scenario(o) {
   [...o.ask].forEach((_, i) => { if (i % 2 === 0) cue(typeS + i * typeD / o.ask.length, 'key', .5); }); cue(sendAt, 'send', 1);
   userMsg(sendAt + .05, o.ask);
   const m = aiMsg({ at: sendAt + .45, idx: o.idx, label: o.think, tools: o.tools, thinkDur: o.thinkDur ?? 1.6, cps: o.cps, streamD: o.streamD ?? 2.2, marks: o.marks, link: o.link });
-  callout(m.at + .2, m.doneAt - .05, { hd: '응답 시간', time: true, s: '실제로 걸린 시간', b: m.sec.toFixed(1) + '초', n: '기다리는 시간은 빨리 감기로 줄였어요', countD: Math.max(.4, m.thinkDur - 1.0) });
+  callout(m.at + .2, m.doneAt + 1.1, { hd: '응답 시간', time: true, s: '실제로 걸린 시간', b: m.sec.toFixed(1) + '초', n: '기다리는 시간은 빨리 감기로 줄였어요', countD: Math.max(.4, m.thinkDur - 1.0) });
   let t = m.s1 + .35;
   for (const r of o.reads) {
     const els = () => r.els(m.md);
     SCR.push({ t, els });
     cam(t, .7, READ(els, Math.min(ZR, r.z ?? ZR), t));
     (r.marks || []).forEach((mi, k) => markAt(m.marks[mi], t + .75 + k * (r.gap ?? .35)));
-    if (r.co) callout(t + .35, t + .45 + r.hold, { hd: o.hd, ...r.co });
+    const hold = r.hold + (r.co && r.co.rows ? 1.0 : .8);   // 상자를 다 읽을 시간
+    if (r.co) callout(t + .35, t + .45 + hold, { hd: o.hd, ...r.co });
     if (r.fx2) r.fx2(t, m);
-    t += .7 + r.hold;
+    t += .7 + hold;
   }
   T = t + .1;
   return m;

@@ -265,6 +265,19 @@ const S = {
       add(sfx, i, v * (1 - p * 0.4), v * (0.6 + p * 0.4));
     }
   },
+  // 화면을 캡처하는 셔터 소리: 짧은 잡음 두 번과 낮은 울림
+  shutter(t, g) {
+    [[0, 1], [0.055, 0.7]].forEach(([o, k]) => {
+      let y = 0, y2 = 0; const s = t + o, a = lpA(6000), i0 = Math.ceil(s * SR), i1 = Math.min(N, i0 + Math.floor(0.05 * SR));
+      for (let i = i0; i < i1; i++) {
+        const lt = i / SR - s, n = rnd(); y += a * (n - y); y2 += lpA(1200) * (y - y2);
+        const v = (y - y2 * 0.6) * Math.exp(-lt / 0.008) * 0.55 * k * g;
+        add(sfx, i, v, v);
+      }
+    });
+    let ph = 0; const i0 = Math.ceil(t * SR), i1 = Math.min(N, i0 + Math.floor(0.12 * SR));
+    for (let i = i0; i < i1; i++) { const lt = i / SR - t; ph += (140 - 60 * lt / 0.12) / SR; const v = Math.sin(2 * Math.PI * ph) * Math.exp(-lt / 0.03) * 0.25 * g; add(sfx, i, v, v); }
+  },
   // 캡처가 날아갈 때 짧은 바람 소리
   fly(t, g) { S.whoosh(t, 0.8 * g, 0.28); },
   chord(t, g) {
