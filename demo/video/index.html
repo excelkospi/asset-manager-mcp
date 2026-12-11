@@ -17,16 +17,17 @@ body{font-family:P,sans-serif;color:#15201A;letter-spacing:-.02em;word-break:kee
 .shape{position:absolute;left:0;top:0}
 #world{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
 #over{position:absolute;inset:0}
+#hl{position:absolute;inset:0}
 .layer{position:absolute;inset:0;visibility:hidden;overflow:hidden}
 /* 장면 제목 */
 .hg{position:absolute;left:0;top:0;width:1100px;height:1080px;display:none}
-.label{position:absolute;left:140px;top:250px;font-size:30px;font-weight:700;padding:10px 22px;border-radius:999px;background:rgba(255,255,255,.78)}
-.head{position:absolute;left:140px;top:326px;font-size:100px;line-height:1.14;font-weight:850;letter-spacing:-.045em;white-space:nowrap}
+.label{position:absolute;left:140px;top:150px;font-size:30px;font-weight:700;padding:10px 22px;border-radius:999px;background:rgba(255,255,255,.78)}
+.head{position:absolute;left:140px;top:222px;font-size:96px;line-height:1.14;font-weight:850;letter-spacing:-.045em;white-space:nowrap}
 .ln{display:block;overflow:hidden;padding-bottom:6px}
 .ln>span{display:inline-block}
 .mark{background:linear-gradient(transparent 62%,#fff 62%) no-repeat;background-size:var(--mw,0%) 100%}
-.sub{position:absolute;left:144px;top:604px;font-size:36px;line-height:1.5;font-weight:600;color:rgba(21,32,26,.74)}
-.tools{position:absolute;left:140px;top:760px;display:flex;gap:12px;flex-wrap:wrap;width:900px}
+.sub{position:absolute;left:144px;top:480px;font-size:33px;line-height:1.5;font-weight:600;color:rgba(21,32,26,.74)}
+.tools{position:absolute;left:140px;top:604px;display:flex;gap:12px;flex-wrap:wrap;width:900px}
 .tool{font:700 24px/1 D2,monospace;padding:13px 18px;border-radius:12px;background:#14502F;color:#9FE0B6;letter-spacing:0}
 /* 폰 */
 #phone{position:absolute;left:1190px;top:35px;width:560px;height:1010px;border-radius:66px;background:#101412;padding:14px;box-shadow:0 40px 90px rgba(10,40,25,.28)}
@@ -97,10 +98,10 @@ body{font-family:P,sans-serif;color:#15201A;letter-spacing:-.02em;word-break:kee
 .strip{position:absolute;left:0;top:0;overflow:hidden;border-radius:8px;display:none;transform-origin:0 0;box-shadow:0 12px 30px rgba(10,40,25,.25);background:#fff}
 .strip img{position:absolute;left:0;display:block;max-width:none}
 /* 강조 문구 */
-.co{position:absolute;left:110px;top:540px;width:800px;display:none}
+.co{position:absolute;left:140px;top:858px;width:820px;display:none}
 .co .s{font-size:34px;font-weight:750;color:rgba(21,32,26,.72)}
-.co .b{font-size:124px;font-weight:880;letter-spacing:-.045em;line-height:1.04;font-variant-numeric:tabular-nums;white-space:nowrap}
-.co .b.m{font-size:96px}
+.co .b{font-size:116px;font-weight:880;letter-spacing:-.045em;line-height:1.04;font-variant-numeric:tabular-nums;white-space:nowrap}
+.co .b.m{font-size:88px}
 .co .x{font-size:34px;font-weight:750;margin-top:8px}
 .co .n{font-size:25px;font-weight:650;color:rgba(21,32,26,.62);margin-top:16px}
 .co .gap{height:26px}
@@ -113,13 +114,14 @@ body{font-family:P,sans-serif;color:#15201A;letter-spacing:-.02em;word-break:kee
 .pc{position:absolute;left:0;top:0;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.35);width:1000px;transform-origin:0 50%}
 .grid40{position:absolute;display:grid;grid-template-columns:repeat(8,72px);gap:12px}
 .g40{width:72px;height:72px;border-radius:14px;background:rgba(255,255,255,.1);display:grid;place-items:center}
+.pill2{position:absolute;left:150px;font-size:30px;font-weight:800;padding:10px 22px;border-radius:999px;background:#9FE0B6;color:#14502F;white-space:nowrap}
 .gl{position:absolute;font-size:20px;font-weight:700;color:rgba(255,255,255,.6)}
 .endt td{padding:16px 0;border-top:1px solid rgba(255,255,255,.22);font-size:26px}
 .endt td:first-child{opacity:.7;padding-right:48px;white-space:nowrap}
 </style>
 </head>
 <body>
-<div id="stage"><div id="bgL"></div><div id="world"></div><div id="over"></div></div>
+<div id="stage"><div id="bgL"></div><div id="hl"></div><div id="world"></div><div id="over"></div></div>
 <script>
 // ================= 시간축 엔진 =================
 // render(t) 하나로 t초의 화면을 정한다. 프레임마다 같은 t 에는 같은 화면이 나온다.
@@ -137,7 +139,7 @@ function h(tag, cls, html, parent) { const e = document.createElement(tag); if (
 const CUES = []; const cue = (t, type, g = 1) => CUES.push({ t: +t.toFixed(3), type, g });
 const U = [];      // 상태 갱신 (t)
 const POST = [];   // 채팅 스크롤을 정한 뒤 위치를 재서 갱신 (t)
-const bgL = $('bgL'), world = $('world'), over = $('over');
+const bgL = $('bgL'), hlL = $('hl'), world = $('world'), over = $('over');
 const SV = {
   ck: '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17.5 19 7"/></svg>',
   av: (s) => `<svg width="${s}" height="${s}" viewBox="0 0 20 20"><rect x="1" y="1" width="8" height="8" rx="1.6" fill="#fff"/><rect x="11" y="1" width="8" height="8" rx="1.6" fill="#9FE0B6"/><rect x="1" y="11" width="8" height="8" rx="1.6" fill="#9FE0B6"/><rect x="11" y="11" width="8" height="8" rx="1.6" fill="#fff"/></svg>`,
@@ -147,7 +149,7 @@ const lineIn = (sp, p) => { sp.style.transform = `translateY(${(1 - p) * 112}%)`
 
 // ================= 배경 =================
 const BGS = [];
-const SHAPES = [[120, 130, 84, 'w', '22px', 0], [1040, 900, 72, 'w', '50%', 1], [930, 110, 46, 'd', '12px', 2], [1830, 900, 64, 'w', '18px', 3], [560, 980, 40, 'd', '50%', 4], [1860, 120, 52, 'w', '50%', 5]];
+const SHAPES = [[60, 30, 84, 'w', '22px', 0], [1040, 900, 72, 'w', '50%', 1], [930, 110, 46, 'd', '12px', 2], [1830, 900, 64, 'w', '18px', 3], [560, 980, 40, 'd', '50%', 4], [1860, 120, 52, 'w', '50%', 5]];
 function bgScene(start, color, opt = {}) {
   const d = h('div', 'bg', '', bgL); d.style.background = color;
   const dark = opt.dark;
@@ -172,7 +174,7 @@ function bgScene(start, color, opt = {}) {
 // ================= 장면 제목 =================
 const HGS = [];
 function headline(o) {
-  const g = h('div', 'hg', '', world);
+  const g = h('div', 'hg', '', hlL);   // 제목은 카메라와 따로 두어 폰을 확대해도 그대로 있다
   const lb = h('div', 'label', o.label, g); if (o.labelStyle) Object.assign(lb.style, o.labelStyle);
   const hd = h('div', 'head', '', g); if (o.style) Object.assign(hd.style, o.style);
   const spans = o.lines.map((l) => { const ln = h('span', 'ln', '', hd); return h('span', '', l, ln); });
@@ -303,7 +305,7 @@ function aiMsg(o) {
   if (o.link) { const p = [...md.querySelectorAll('p')].find((x) => x.textContent.includes('excelkospi.ai/login')); const c = h('div', 'lcard', `<span class="av">${SV.av(20)}</span><span><b>엑셀코스피 로그인하고 연결</b><small>excelkospi.ai</small></span><span class="ripple"></span>`); p.replaceWith(c); }
   const marks = (o.marks || []).map(([txt, after]) => wrapText(md, txt, after));
   const st = prepStream(md);
-  const thinkDur = o.thinkDur ?? 1.6, cps = o.cps ?? 450;
+  const thinkDur = o.thinkDur ?? 1.6, cps = o.streamD ? Math.max(o.cps ?? 0, st.N / o.streamD) : (o.cps ?? 450);
   const m = { el, think, md, st, marks, ahead, at: o.at, doneAt: o.at + thinkDur, sec: A.sec, thinkDur };
   m.s0 = m.doneAt + .12; m.s1 = m.s0 + st.N / cps;
   m.timeOf = (node) => { const b = st.blocks.find((x) => x.el === node); return m.s0 + (b ? b.first : 0) / cps; };
@@ -361,10 +363,17 @@ const CAM = [];
 const cam = (t, d, f) => CAM.push({ t, d, f });
 const wrect = (el) => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
 const unionR = (els) => { const rs = els.map(wrect); const x = Math.min(...rs.map((r) => r.x)), y = Math.min(...rs.map((r) => r.y)); return { x, y, w: Math.max(...rs.map((r) => r.x + r.w)) - x, h: Math.max(...rs.map((r) => r.y + r.h)) - y }; };
+// 폰을 확대할 때는 폰 가운데를 축으로 키우고 오른쪽 끝을 화면 안에 둔다. 왼쪽 제목과 강조 문구 자리는 비워 둔다.
+const ZW = 1.5, ZR = 1.6, PCX = 1470, PTOP = 35, PBOT = 1045;
+const pfx = (z) => Math.min(PCX, 1902 - 280 * z);
 const OVER = () => ({ wx: 960, wy: 540, z: 1, fx: 960, fy: 540 });
-const INPUT = (z = 1.9) => () => { const r = wrect(inbar); return { wx: r.x + r.w / 2, wy: r.y + r.h / 2, z, fx: 960, fy: 650 }; };
-const THINK = (m, z = 1.6) => () => { const r = wrect(m.ahead); return { wx: r.x + 215, wy: r.y + 58, z, fx: 1060, fy: 520 }; };
-const READ = (els, z, fx = 1395) => () => { const r = unionR(els()); const vh = 900 / z; return { wx: r.x + r.w / 2, wy: r.y + Math.min(r.h, vh) / 2, z, fx, fy: 540 }; };
+const BOTTOM = (z = ZW) => () => ({ wx: PCX, wy: PBOT, z, fx: pfx(z), fy: 1050 });
+// 읽기 장면은 채팅이 그 부분으로 스크롤을 마친 위치로 잰다. 스크롤 중인 위치로 재면 앞 장면에서 넘어올 때 카메라가 튄다.
+const READ = (els, z, tk) => () => {
+  const r = unionR(els()), vh = 900 / z, fy = 540, y = r.y + sy - scrollTarget(tk);
+  const wy = clamp(y + Math.min(r.h, vh) / 2, PTOP + (fy - 30) / z, PBOT - (1050 - fy) / z);
+  return { wx: PCX, wy, z, fx: pfx(z), fy };
+};
 function applyCamera(t) {
   let i = 0; for (let k = 0; k < CAM.length; k++) if (CAM[k].t <= t) i = k;
   let c = CAM[i].f();
@@ -390,6 +399,7 @@ function callout(t0, t1, o) {
   cue(t0 + .05, 'whoosh', .3); cue(t0 + .25, 'pop', .7);
   U.push((t) => {
     const v = t >= t0 && t < t1 + .3; el.style.display = v ? 'block' : 'none'; if (!v) return;
+    if (o.y) el.style.top = o.y + 'px';
     el.style.transform = 'translateY(-50%)'; el.style.opacity = 1 - pr(t, t1, .3, E.inOut);
     lines.forEach((l, i) => {
       lineIn(l.sp, pr(t, t0 + .05 + i * .09, .55));
@@ -428,10 +438,10 @@ let T = 0;
   const chips = h('div', 'chips', '', L); chips.style.top = '655px';
   const C = [['월 순사용자', 7.4, '만 명', 1], ['회원 하루 평균 체류', 65, '분', 0], ['「내 자산」 사용 회원', 69, '%', 0]].map(([l, v, u, d]) => { const c = h('div', 'chipb', `${l} <b>0</b><b>${u}</b>`, chips); return { c, b: c.querySelector('b'), v, d }; });
   const src = h('div', 'k1', '월 순사용자 2026년 10월, 체류 시간 가입 28일 이상 회원 평일 평균, 「내 자산」 사용 비율 전체 회원 기준', L); Object.assign(src.style, { top: '750px', fontSize: '20px', fontWeight: 600, letterSpacing: '-.01em' });
-  cue(.2, 'whoosh', .6); cue(.35, 'pop', .6); cue(.55, 'impact', .55); cue(1.25, 'pop', .6); [1.75, 1.95, 2.15].forEach((x) => cue(x, 'pop', .75)); cue(3.4, 'rise', .9);
+  cue(.2, 'whoosh', .6); cue(.35, 'pop', .6); cue(.55, 'impact', .55); cue(1.25, 'pop', .6); [1.75, 1.95, 2.15].forEach((x) => cue(x, 'pop', .75)); cue(4.3, 'rise', .9);
   U.push((t) => {
-    const vis = t < 4.62; L.style.visibility = vis ? 'visible' : 'hidden'; if (!vis) return;
-    const out = pr(t, 4.1, .5, E.inOut);
+    const vis = t < 5.52; L.style.visibility = vis ? 'visible' : 'hidden'; if (!vis) return;
+    const out = pr(t, 5.0, .5, E.inOut);
     L.style.opacity = 1 - out; L.style.transform = `scale(${1 + out * .35})`;
     sh.forEach(({ e, x, y, ph }) => { e.style.transform = `translate(${x + Math.cos(t + ph) * 16}px,${y + Math.sin(t * .8 + ph) * 16}px) rotate(${t * 20 + ph * 30}deg)`; });
     [...k0.querySelectorAll('.ln>span'), ...k1.querySelectorAll('.ln>span')].forEach((s, i) => lineIn(s, pr(t, .15 + i * .12, .6)));
@@ -442,8 +452,9 @@ let T = 0;
     pc.style.transform = `translate(${lerp(1560, 1200, pp) - t * 8}px,${290 - t * 4}px) perspective(1600px) rotateY(${-22 + pp * 4}deg) rotateZ(${lerp(6, 2, pp)}deg)`;
     pc.style.opacity = pp;
   });
-  T = 4.4;
+  T = 5.3;
 }
+const S1 = T;
 
 // ---------- 1. 잔고 캡처 등록 ----------
 {
@@ -461,7 +472,7 @@ let T = 0;
   cue(pop[0], 'pop', .9); cue(pop[1], 'pop', .9); cue(PHONE_IN, 'whoosh', .8); cue(fly[0], 'fly', .9); cue(fly[1], 'fly', .7); cue(TRAY.arrive[0], 'pop', .8); cue(TRAY.arrive[1], 'pop', .8);
   [...ask].forEach((_, i) => cue(typeS + i * typeD / ask.length, 'key', .5)); cue(sendAt, 'send', 1);
   cam(0, .01, OVER);
-  cam(S + 2.45, .55, INPUT(1.9));
+  cam(S + 2.45, .6, BOTTOM());
   cam(sendAt, .5, OVER);
   const um = userMsg(sendAt + .05, ask, ['assets/balance-1.png', 'assets/balance-2.png']);
   const m = aiMsg({ at: sendAt + .45, idx: 1, label: '캡처 2장을 읽는 중', thinkDur: 3.5, cps: 110, marks: [['5,000,000원', '합계']] });
@@ -530,41 +541,34 @@ let T = 0;
   const rt = exitAt + .3;
   const els = () => [...m.md.querySelectorAll('table')];
   SCR.push({ t: sendAt, mode: 'follow' }, { t: rt, els });
-  cam(rt, .65, READ(els, 1.5));
+  cam(rt, .7, READ(els, ZR, rt));
   markAt(m.marks[0], rt + 1.0);
-  callout(rt + .35, rt + 3.9, { s: '캡처에서 읽은 보유 종목', b: '5종목', x: '예수금 합계 500만 원', n: '계좌번호는 옮겨 적지 않아요' });
-  const end = rt + .65 + 3.4;
-  cam(end, .55, OVER); SCR.push({ t: end, mode: 'follow' });
-  T = end + .45;
+  callout(rt + .35, rt + 3.9, { s: '캡처에서 읽은 보유 종목', b: '5종목', x: '예수금 합계 500만 원', n: '계좌번호는 옮겨 적지 않아요', y: 640 });
+  T = rt + .7 + 3.4 + .1;
 }
 
 // ---------- 2~7. 대화 장면 ----------
 function scenario(o) {
   const S = T; bgScene(S, o.bg);
   nextHead({ start: S + .1, label: o.label, lines: o.lines, sub: o.sub, tools: o.tools });
-  const typeS = S + 1.15, typeD = o.typeD ?? clamp([...o.ask].length * .033, .7, 2.0), sendAt = typeS + typeD + .2;
+  cam(S + .1, .8, BOTTOM()); SCR.push({ t: S + .1, mode: 'follow' });
+  const typeS = S + 1.3, typeD = o.typeD ?? clamp([...o.ask].length * .033, .7, 2.0), sendAt = typeS + typeD + .2;
   TYP.push({ s: typeS, d: typeD, send: sendAt, text: o.ask }); SENDS.push(sendAt);
   [...o.ask].forEach((_, i) => { if (i % 2 === 0) cue(typeS + i * typeD / o.ask.length, 'key', .5); }); cue(sendAt, 'send', 1);
-  cam(S + .6, .55, INPUT(o.inZ ?? 1.9));
-  cam(sendAt, .5, OVER);
   userMsg(sendAt + .05, o.ask);
-  const m = aiMsg({ at: sendAt + .45, idx: o.idx, label: o.think, tools: o.tools, thinkDur: o.thinkDur ?? 1.6, cps: o.cps ?? 450, marks: o.marks, link: o.link });
-  cam(m.at + .05, .5, THINK(m, o.thinkZ ?? 1.6));
+  const m = aiMsg({ at: sendAt + .45, idx: o.idx, label: o.think, tools: o.tools, thinkDur: o.thinkDur ?? 1.6, cps: o.cps, streamD: o.streamD ?? 2.2, marks: o.marks, link: o.link });
   callout(m.at + .2, m.doneAt - .05, { s: '실제 응답 시간', b: m.sec.toFixed(1) + '초', n: '기다리는 시간은 빨리 감기로 줄였어요', countD: Math.max(.4, m.thinkDur - 1.0) });
-  cam(m.doneAt - .05, .5, OVER);
-  SCR.push({ t: sendAt, mode: 'follow' });
   let t = m.s1 + .35;
   for (const r of o.reads) {
     const els = () => r.els(m.md);
     SCR.push({ t, els });
-    cam(t, .65, READ(els, r.z, r.fx));
+    cam(t, .7, READ(els, Math.min(ZR, r.z ?? ZR), t));
     (r.marks || []).forEach((mi, k) => markAt(m.marks[mi], t + .75 + k * (r.gap ?? .35)));
     if (r.co) callout(t + .35, t + .45 + r.hold, r.co);
     if (r.fx2) r.fx2(t, m);
-    t += .65 + r.hold;
+    t += .7 + r.hold;
   }
-  cam(t, .55, OVER); SCR.push({ t, mode: 'follow' });
-  T = t + .45;
+  T = t + .1;
   return m;
 }
 const Q = (md, sel, txt) => [...md.querySelectorAll(sel)].find((e) => e.textContent.includes(txt));
@@ -576,11 +580,11 @@ scenario({
   ask: '내 자산 점검해 줘', idx: 2, think: '자산을 계산하는 중', cps: 430,
   marks: [['1.33억 원', '총자산'], ['-620만 원 (-4.62%)', '오늘 손익'], ['40.2%', '쏠림 진단'], ['35.5%', '쏠림 진단'], ['83.3%', '쏠림 진단'], ['75.7%', '쏠림 진단'], ['약 1,356만 원어치(77주)']],
   reads: [
-    { els: (md) => [PS(md, '요약'), NX(PS(md, '요약'), 'ul')], z: 1.7, hold: 2.6, marks: [0, 1], co: { s: '총자산', b: '1.33억 원', x: '오늘 -620만 원 (-4.62%)' } },
-    { els: (md) => [PS(md, '종목별 비중'), NX(PS(md, '종목별 비중'), 'pre')], z: 1.9, hold: 2.4, co: { s: '삼성전자와 SK하이닉스', b: '75.7%', x: '두 종목에 몰린 비중' },
+    { els: (md) => [PS(md, '요약'), NX(PS(md, '요약'), 'ul')], z: 1.7, hold: 2.5, marks: [0, 1], co: { s: '총자산', b: '1.33억 원', x: '오늘 -620만 원 (-4.62%)' } },
+    { els: (md) => [PS(md, '종목별 비중'), NX(PS(md, '종목별 비중'), 'pre')], z: 1.9, hold: 2.3, co: { s: '삼성전자와 SK하이닉스', b: '75.7%', x: '두 종목에 몰린 비중' },
       fx2: (t, m) => { const pre = NX(PS(m.md, '종목별 비중'), 'pre'); const bars = [...pre.querySelectorAll('.bf')]; cue(t + .7, 'rise', .6); U.push((tt) => { if (tt < t || tt > t + 3.2) { bars.forEach((b) => (b.style.clipPath = '')); return; } const p = pr(tt, t + .7, .9, E.inOut); bars.forEach((b) => (b.style.clipPath = `inset(0 ${(1 - p) * 100}% 0 0)`)); }); } },
-    { els: (md) => [PS(md, '쏠림 진단'), NX(NX(PS(md, '쏠림 진단'), 'p'), 'ul')], z: 1.6, hold: 3.6, marks: [2, 3, 4, 5], gap: .4, co: { s: '기준을 넘은 쏠림', b: '4건', x: '한 종목 30%, 상위 3종목 70%, 업종 50%' } },
-    { els: (md) => [Q(md, 'li', '77주')], z: 2.0, hold: 2.6, marks: [6], co: { s: '삼성전자 비중 30%까지', b: '77주', x: '약 1,356만 원어치 줄이기' } },
+    { els: (md) => [PS(md, '쏠림 진단'), NX(NX(PS(md, '쏠림 진단'), 'p'), 'ul')], z: 1.6, hold: 3.2, marks: [2, 3, 4, 5], gap: .35, co: { s: '기준을 넘은 쏠림', b: '4건', x: '한 종목 30%, 상위 3종목 70%, 업종 50%' } },
+    { els: (md) => [Q(md, 'li', '77주')], z: 2.0, hold: 2.2, marks: [6], co: { s: '삼성전자 비중 30%까지', b: '77주', x: '약 1,356만 원어치 줄이기' } },
   ],
 });
 scenario({
@@ -588,7 +592,7 @@ scenario({
   ask: '삼성전자 25%, SK하이닉스 20%, 엔비디아 15%, SCHD 20%, 현대차 10%, 현금 10%로 맞추려면?', idx: 3, think: '조정 금액을 계산하는 중', typeD: 2.0, cps: 380,
   marks: [['-2,021만 원 (약 113주)'], ['-2,068만 원 (약 17주)'], ['+1,752만 원 (약 386주)'], ['3,259만 원', '사야 할'], ['4,089만 원', '사야 할']],
   reads: [
-    { els: (md) => [Q(md, 'pre', '삼성전자')], z: 1.75, hold: 3.0, marks: [0, 1, 2], co: { s: '삼성전자 목표 25%', b: '113주', x: '약 2,021만 원 줄이기' } },
+    { els: (md) => [Q(md, 'pre', '삼성전자')], z: 1.75, hold: 2.8, marks: [0, 1, 2], co: { s: '삼성전자 목표 25%', b: '113주', x: '약 2,021만 원 줄이기' } },
     { els: (md) => [Q(md, 'p', '사야 할 금액')], z: 2.0, hold: 2.6, marks: [3, 4], co: { rows: [['살 금액', '3,259만 원'], ['팔 금액', '4,089만 원']], mid: true } },
   ],
 });
@@ -597,8 +601,8 @@ scenario({
   ask: '배당금 1년에 얼마야? 세후 월 100만 원 받으려면? 매달 50만 원씩 넣으면 10년 뒤는?', idx: 4, think: '배당을 계산하는 중', typeD: 1.8, cps: 460,
   marks: [['세후 281만 원'], ['10년 뒤  자산 2.26억 원   세후 월 배당 41만 원']],
   reads: [
-    { els: (md) => [PS(md, '연 배당금'), NX(PS(md, '연 배당금'), 'ul')], z: 1.95, hold: 2.4, marks: [0], co: { s: '세후 연 배당', b: '281만 원', x: '월평균 23만 원' } },
-    { els: (md) => [PS(md, '배당 스노우볼'), NX(PS(md, '배당 스노우볼'), 'pre')], z: 1.7, hold: 3.0, marks: [1], co: { s: '매달 50만 원씩 10년', b: '월 41만 원', x: '세후 배당, 자산 2.26억 원' } },
+    { els: (md) => [PS(md, '연 배당금'), NX(PS(md, '연 배당금'), 'ul')], z: 1.95, hold: 2.2, marks: [0], co: { s: '세후 연 배당', b: '281만 원', x: '월평균 23만 원' } },
+    { els: (md) => [PS(md, '배당 스노우볼'), NX(PS(md, '배당 스노우볼'), 'pre')], z: 1.7, hold: 2.6, marks: [1], co: { s: '매달 50만 원씩 10년', b: '월 41만 원', x: '세후 배당, 자산 2.26억 원' } },
   ],
 });
 scenario({
@@ -606,7 +610,7 @@ scenario({
   ask: '내 종목 뉴스랑 이번 주 일정 알려 줘', idx: 5, think: '뉴스와 일정을 모으는 중', cps: 460, thinkDur: 1.5,
   marks: [['1.8조 원어치'], ['479억 원 규모의 제조장비 공급 계약']],
   reads: [
-    { els: (md) => { const ps = [...md.querySelectorAll('p')]; const a = ps.find((p) => p.textContent.trim() === '삼성전자'), b = ps.find((p) => p.textContent.trim() === 'SK하이닉스'); return [a, NX(a, 'ul'), b, NX(b, 'ul')]; }, z: 1.5, hold: 3.0, marks: [0, 1], gap: .6, co: { s: '보유 종목만 골라', b: '종목별 뉴스', x: '출처 언론사까지 함께', count: false, mid: true } },
+    { els: (md) => { const ps = [...md.querySelectorAll('p')]; const a = ps.find((p) => p.textContent.trim() === '삼성전자'), b = ps.find((p) => p.textContent.trim() === 'SK하이닉스'); return [a, NX(a, 'ul'), b, NX(b, 'ul')]; }, z: 1.5, hold: 2.8, marks: [0, 1], gap: .6, co: { s: '보유 종목만 골라', b: '종목별 뉴스', x: '출처 언론사까지 함께', count: false, mid: true } },
   ],
 });
 scenario({
@@ -614,15 +618,15 @@ scenario({
   ask: '요즘 시장 분위기 어때?', idx: 6, think: '시장 분위기를 모으는 중', cps: 460, thinkDur: 1.5,
   marks: [['25점  공포'], ['58%가 매수'], ['3,547개']],
   reads: [
-    { els: (md) => [PS(md, '공포탐욕 지수'), NX(PS(md, '공포탐욕 지수'), 'pre')], z: 1.75, hold: 2.3, marks: [0], co: { s: '코스피 공포탐욕 지수', b: '25점', x: '공포 구간' } },
-    { els: (md) => [PS(md, '엑셀코스피 이용자 매매'), NX(PS(md, '엑셀코스피 이용자 매매'), 'ul'), PS(md, '실시간 채팅방'), NX(PS(md, '실시간 채팅방'), 'ul')], z: 1.42, hold: 3.2, marks: [1, 2], gap: .6, co: { rows: [['엑셀코스피 이용자 주문', '매수 58%'], ['오늘 채팅방 메시지', '3,547개']], mid: true } },
+    { els: (md) => [PS(md, '공포탐욕 지수'), NX(PS(md, '공포탐욕 지수'), 'pre')], z: 1.75, hold: 2.1, marks: [0], co: { s: '코스피 공포탐욕 지수', b: '25점', x: '공포 구간' } },
+    { els: (md) => [PS(md, '엑셀코스피 이용자 매매'), NX(PS(md, '엑셀코스피 이용자 매매'), 'ul'), PS(md, '실시간 채팅방'), NX(PS(md, '실시간 채팅방'), 'ul')], z: 1.42, hold: 2.8, marks: [1, 2], gap: .6, co: { rows: [['엑셀코스피 이용자 주문', '매수 58%'], ['오늘 채팅방 메시지', '3,547개']], mid: true } },
   ],
 });
 scenario({
   bg: '#BFEBD2', label: '07 · 회원 자산 불러오기', lines: ['엑셀코스피 회원은', '<span class="mark">로그인 한 번</span>'], sub: '「내 자산」에 등록해 둔<br>보유 종목을 불러와요', tools: ['import_excelkospi_assets'],
   ask: '엑셀코스피 자산 불러와 줘', idx: 7, think: '연결을 준비하는 중', cps: 300, thinkDur: 1.3, link: true,
   reads: [
-    { els: (md) => [md.querySelector('.lcard')], z: 2.0, hold: 2.4, co: { s: '엑셀코스피 회원', b: '로그인 한 번', x: '보유 종목을 불러와 바로 점검', count: false, mid: true },
+    { els: (md) => [md.querySelector('.lcard')], z: 2.0, hold: 2.6, co: { s: '엑셀코스피 회원', b: '로그인 한 번', x: '보유 종목을 불러와 바로 점검', count: false, mid: true },
       fx2: (t, m) => { const rp = m.md.querySelector('.ripple'); const s = t + 1.2; cue(s, 'tick2', .8); U.push((tt) => { const q = pr(tt, s, .7, E.out); rp.style.transform = `translate(-50%,-50%) scale(${q * 36})`; rp.style.opacity = tt >= s ? 1 - q : 0; }); } },
   ],
 });
@@ -634,6 +638,7 @@ if (hgPrev) hgPrev.end = RS - .1;
 PHONE_OUT = RS;
 {
   const L = h('div', 'layer dk', '', over);
+  const pl = h('div', 'pill2', '일관성 테스트', L); pl.style.top = '160px';
   const k = h('div', 'k1', '<span class="ln"><span>같은 입력으로 5회 다시 실행</span></span>', L); Object.assign(k.style, { top: '250px', fontSize: '36px', fontWeight: 700, color: '#9FE0B6', letterSpacing: '-.02em' });
   const n = h('div', 'k1', '<span class="ln"><span><span class="cn">0</span><span style="opacity:.45">/40</span></span></span>', L); Object.assign(n.style, { top: '300px', fontSize: '220px', lineHeight: 1.05, fontVariantNumeric: 'tabular-nums' });
   const l = h('div', 'k1', '<span class="ln"><span>시나리오 40건 모두 기대 결과와 일치</span></span>', L); Object.assign(l.style, { top: '565px', fontSize: '42px', fontWeight: 800, letterSpacing: '-.03em' });
@@ -652,7 +657,8 @@ PHONE_OUT = RS;
   U.push((t) => {
     const lt = t - RS, vis = lt >= .3 && t < RS + 6.6; L.style.visibility = vis ? 'visible' : 'hidden'; if (!vis) return;
     L.style.opacity = 1 - pr(t, RS + 6.1, .4);
-    lineIn(k.querySelector('.ln>span'), pr(lt, .4, .55));
+    fadeUp(pl, pr(lt, .35, .45), 18);
+    lineIn(k.querySelector('.ln>span'), pr(lt, .5, .55));
     lineIn(n.querySelector('.ln>span'), pr(lt, .55, .6));
     let done = 0;
     cells.forEach((c, i) => { const on = t >= fill(i); if (on) done++; c.style.background = on ? '#2FB36B' : 'rgba(255,255,255,.1)'; c.style.transform = `scale(${on ? lerp(.6, 1, pr(t, fill(i), .25, E.back)) : 1})`; if ((c.dataset.on === '1') !== on) { c.innerHTML = on ? CK : ''; c.dataset.on = on ? '1' : '0'; } });
@@ -697,11 +703,10 @@ window.render = (t) => {
   chat.style.transform = `translateY(${-sy}px)`;
   for (const f of POST) f(t);
   const c = applyCamera(t);
-  const fade = 1 - clamp((c.z - 1.03) / .2);
-  HGS.forEach((g) => { if (g.g.style.display !== 'none') g.g.style.opacity = fade * (1 - pr(t, g.end, .35, E.inOut)); });
+  HGS.forEach((g) => { if (g.g.style.display !== 'none') g.g.style.opacity = 1 - pr(t, g.end, .35, E.inOut); });
   world.style.transform = `translate(${c.fx - c.z * c.wx}px,${c.fy - c.z * c.wy}px) scale(${c.z})`;
 };
-window.TOTAL = TOTAL; window.CUES = CUES; window.MUSIC = { drumStart: 4.4, drumEnd: OS };
+window.TOTAL = TOTAL; window.CUES = CUES; window.MUSIC = { drumStart: S1, drumEnd: OS };
 window.prepare = async () => {
   await document.fonts.ready;
   await Promise.all([...document.images].map((im) => (im.complete ? 1 : new Promise((r) => { im.onload = im.onerror = r; }))));
