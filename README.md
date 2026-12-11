@@ -30,6 +30,7 @@ MCP_PORT=8000 node server.mjs
 | `agent-instructions.md` | 빌더 에이전트 지시문 |
 | `samples/` | 시연용 가상 잔고 캡처와 그 화면(`acct.html`). 실제 증권사 화면과 계좌 정보가 아니다 |
 | `demo/` | 시연 영상용 로컬 채팅 화면. API 키는 환경 변수로만 받는다 |
+| `demo/video/` | 시연 영상 원본. `index.html`의 `render(t)`가 프레임을 그리고 `audio.mjs`가 배경 음악과 효과음을 수식으로 합성한다. 답 텍스트(`answers.js`)는 운영 엔드포인트 v1.2의 실제 응답이다 |
 | `docs/deck/` | 기획(제안)서와 증빙·설명 자료 HTML 원본 |
 
 ```sh
