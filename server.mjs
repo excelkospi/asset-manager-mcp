@@ -1,9 +1,12 @@
 // 직장인 자산관리 비서 MCP 서버. Streamable HTTP(JSON 응답, 무상태)로 도구를 내준다.
 // 보유 종목은 이용자가 대화에서 알려 준 값을 받아 계산하고, 시세·뉴스·일정·투자자 분위기는 엑셀코스피 공개 데이터를 읽는다.
 import http from 'node:http';
+import zlib from 'node:zlib';
 
 const PORT = Number(process.env.MCP_PORT || 8000);
 const ORIGIN = process.env.EXK_ORIGIN || 'https://excelkospi.ai';
+// 한 장 리포트 화면(정적 페이지). 계산한 숫자는 주소의 # 뒤에 담아 넘기므로 어느 서버에도 저장되지 않는다.
+const REPORT_BASE = process.env.REPORT_BASE || 'https://excelkospi.github.io/asset-manager-mcp/report/';
 const UA = 'asset-manager-mcp/1.0';
 const SERVER_INFO = { name: 'asset-manager', version: '1.0.0' };
 
@@ -200,11 +203,12 @@ async function checkPortfolio({ holdings, cash_krw: cashIn, max_single_pct: maxI
   if (costed.length) out.push(`[누적 손익] ${gain >= 0 ? '+' : '-'}${man(Math.abs(gain))} (${pct(costKrw ? (gain / costKrw) * 100 : 0)}, 평단을 알려 준 ${costed.length}종목 기준)`);
   if (fx && rows.some((r) => r.market === 'US')) out.push(`[적용 환율] 1달러 ${fx.toLocaleString('ko-KR')}원`);
 
-  const bench = await Promise.all([['코스피', 'KOSPI', 'KR'], ['나스닥', '^IXIC', 'US'], ['S&P500', '^GSPC', 'US']].map(async ([label, code, market]) => {
-    try { const q = await getJson(`/api/quote?code=${encodeURIComponent(code)}&market=${market}`); return Number.isFinite(Number(q?.changePct)) ? `${label} ${pct(Number(q.changePct), 2)}` : null; } catch { return null; }
-  }));
+  const bench = (await Promise.all([['코스피', 'KOSPI', 'KR'], ['나스닥', '^IXIC', 'US'], ['S&P500', '^GSPC', 'US']].map(async ([label, code, market]) => {
+    try { const q = await getJson(`/api/quote?code=${encodeURIComponent(code)}&market=${market}`); return Number.isFinite(Number(q?.changePct)) ? [label, Number(q.changePct)] : null; } catch { return null; }
+  }))).filter(Boolean);
   const mine = stockTotal - dayPnl > 0 ? (dayPnl / (stockTotal - dayPnl)) * 100 : 0;
-  if (bench.some(Boolean)) out.push(`[오늘 벤치마크] 내 주식·코인 ${pct(mine, 2)} · ${bench.filter(Boolean).join(' · ')}`);
+  if (bench.length) out.push(`[오늘 벤치마크] 내 주식·코인 ${pct(mine, 2)} · ${bench.map(([label, c]) => `${label} ${pct(c, 2)}`).join(' · ')}`);
+  const reportAt = out.length;
   const markets = groupShare([...rows, ...(cash ? [{ market: 'CASH', valueKrw: cash }] : [])], total, (r) => MARKET_LABEL[r.market]);
   const sectors = groupShare(rows, total, (r) => r.sector);
   out.push('', '[자산 비중]', ...chartLines(rows.slice(0, 10).map((r) => ({ label: r.name, w: r.valueKrw / total }))));
@@ -246,6 +250,7 @@ async function checkPortfolio({ holdings, cash_krw: cashIn, max_single_pct: maxI
   out.push('', `[분산 정도] 실질 종목 수 ${(1 / hhi).toFixed(1)}개 (보유 ${rows.length}종목. 비중이 고를수록 보유 수에 가까워요)`);
   out.push(flags.length ? `[쏠림 진단] ${flags.length}건` : '[쏠림 진단] 기준을 넘는 쏠림이 없어요');
   flags.forEach((f) => out.push(`- ${f.text}`));
+  const fixAt = out.length;
   if (flags.length) {
     out.push('', '[비중을 맞추는 방법] 매수·매도 권유가 아니라 기준에 맞출 때 필요한 금액이에요');
     heavy.forEach((r) => {
@@ -261,8 +266,24 @@ async function checkPortfolio({ holdings, cash_krw: cashIn, max_single_pct: maxI
     if (flags.some((f) => f.kind === 'sector')) out.push(`- 업종 나누기: ${sectors[0].key} 밖의 업종이나 지수 ETF로 나누면 업종 쏠림이 줄어요`);
     if (flags.some((f) => f.kind === 'coin')) out.push('- 코인: 가격 변동이 커서 비중 상한을 따로 정해 두는 경우가 많아요');
   }
+  const report = reportUrl({ at: Date.now(), cash, fx: rows.some((r) => r.market === 'US') ? fx : null, day: dayPnl, bench, maxSingle, rows });
+  out.splice(reportAt, 0, `[한 장 리포트] ${report} (그래프로 정리한 자산 점검 리포트. 답에 이 주소를 그대로 붙인다)`);
   out.push(...unresolvedLines(unresolved), '', '출처: 시세 엑셀코스피 excelkospi.ai');
   return out.join('\n');
+}
+
+// 자산 점검 결과를 리포트 화면 주소로 만든다. 모델이 주소를 그대로 옮겨 적어야 하므로 원재료 숫자만 담아 짧게 하고,
+// 비중·업종·쏠림·줄일 금액은 리포트 화면이 같은 기준(30/70/50/20%)으로 다시 계산한다. JSON 을 deflate 해 # 뒤에 넣는다.
+function reportUrl(d) {
+  const r0 = (n) => (n == null || !Number.isFinite(n) ? null : Math.round(n));
+  const r2 = (n) => (n == null || !Number.isFinite(n) ? null : Math.round(n * 100) / 100);
+  const data = {
+    v: 1, at: Math.round(d.at / 60000), cash: r0(d.cash), fx: r2(d.fx), day: r0(d.day), max: d.maxSingle,
+    bench: d.bench.map(([label, c]) => [label, r2(c)]),
+    rows: d.rows.slice(0, 20).map((r) => [r.name, r.market, r.sector, r2(r.qty), r0(r.valueKrw), r2(r.changePct), r2(r.returnPct)]),
+    rest: d.rows.length > 20 ? [d.rows.length - 20, r0(d.rows.slice(20).reduce((s, r) => s + r.valueKrw, 0))] : null,
+  };
+  return `${REPORT_BASE}#${zlib.deflateRawSync(Buffer.from(JSON.stringify(data)), { level: 9 }).toString('base64url')}`;
 }
 
 // 목표 비중에 맞추려면 종목마다 얼마를 사고팔아야 하는지. 목표에 없는 종목은 0%로 본다.
@@ -496,7 +517,7 @@ const TOOLS = [
   {
     name: 'get_asset_overview',
     title: '내 자산 현황',
-    description: '등록된 보유 자산으로 총자산, 오늘 손익, 누적 손익, 자산 비중 막대그래프, 자산 배분(국내·미국·코인·현금), 업종 비중, 오늘 등락 히트맵, 손익 랭킹, 쏠림 진단과 비중을 맞추는 방법을 계산할 때 쓴다. "내 자산 보여 줘", "포트폴리오 점검해 줘", "너무 한쪽에 몰렸어?", "삼성전자 비중 얼마야?" 같은 부탁에 쓴다. 등록된 종목을 holdings 에 모두 넣어 한 번만 부른다. 평단은 국내·코인은 원, 미국은 달러다. 결과의 숫자와 막대그래프는 바꾸지 않고 그대로 보여 준다.',
+    description: '등록된 보유 자산으로 총자산, 오늘 손익, 누적 손익, 자산 비중 막대그래프, 자산 배분(국내·미국·코인·현금), 업종 비중, 오늘 등락 히트맵, 손익 랭킹, 쏠림 진단과 비중을 맞추는 방법을 계산할 때 쓴다. "내 자산 보여 줘", "포트폴리오 점검해 줘", "너무 한쪽에 몰렸어?", "삼성전자 비중 얼마야?" 같은 부탁에 쓴다. 등록된 종목을 holdings 에 모두 넣어 한 번만 부른다. 평단은 국내·코인은 원, 미국은 달러다. 결과의 숫자와 막대그래프는 바꾸지 않고 그대로 보여 준다. 결과의 [한 장 리포트] 주소는 한 글자도 바꾸지 말고 답 맨 끝에 그대로 붙인다.',
     inputSchema: {
       type: 'object',
       properties: {
