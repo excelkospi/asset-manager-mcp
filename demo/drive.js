@@ -28,7 +28,7 @@
   side.innerHTML = '<div class="t">테스트 시나리오</div><ol>' + STEPS.map((s, i) => `<li><b>${i + 1}</b><span>${s[0]}</span></li>`).join('') + '</ol>';
   document.body.appendChild(side);
   const rside = document.createElement('div'); rside.id = 'rside';
-  rside.innerHTML = '<b>운영 엔드포인트 v1.2</b>worker-asset-assistant-8b9075<br>.agent.be-myagent.ai<br><br><b>모델</b>claude-opus-5-5<br><br><b>MCP</b>asset-manager v1.2, 도구 11개';
+  rside.innerHTML = '<b>운영 엔드포인트 v1.3</b>worker-asset-assistant-700195<br>.agent.be-myagent.ai<br><br><b>모델</b>claude-opus-5-5<br><br><b>MCP</b>asset-manager v1.3, 도구 11개';
   document.body.appendChild(rside);
   const log = document.getElementById('log');
   const input = document.getElementById('t');
