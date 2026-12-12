@@ -76,6 +76,13 @@ body{font-family:P,sans-serif;color:#15201A;letter-spacing:-.02em;word-break:kee
 .lcard{display:flex;gap:13px;align-items:center;border:1px solid #CFE3D6;background:#F1F9F4;border-radius:16px;padding:13px 15px;margin:10px 0;position:relative;overflow:hidden}
 .lcard b{display:block;font-size:17px}.lcard small{display:block;font-size:14px;color:#5D6B62}
 .ripple{position:absolute;width:20px;height:20px;border-radius:50%;background:rgba(30,107,65,.25);left:75%;top:50%;transform:translate(-50%,-50%) scale(0)}
+/* 한 장 리포트: 답 끝 링크를 눌러 폰 안에서 여는 브라우저 화면 */
+.rv{position:absolute;left:0;right:0;top:54px;bottom:0;background:#F3F5F4;display:none;overflow:hidden}
+.rv .bar{position:absolute;left:0;right:0;top:0;height:66px;display:flex;align-items:center;padding:0 16px;background:#fff;border-bottom:1px solid #E3E8E5}
+.rv .url{flex:1;display:flex;align-items:center;gap:8px;height:44px;border-radius:14px;background:#F1F3F2;padding:0 14px;font-size:16.5px;color:#6A736E;white-space:nowrap;overflow:hidden}
+.rv .url b{color:#15201A;font-weight:700}
+.rv .vp{position:absolute;top:66px;left:0;right:0;bottom:0;overflow:hidden}
+.rv .vp img{position:absolute;left:0;top:0;width:100%;display:block}
 .inwrap{position:absolute;left:16px;right:16px;bottom:30px}
 .inbar{background:#fff;border-radius:28px;box-shadow:0 2px 16px rgba(0,0,0,.08);border:1px solid #E3E8E5;overflow:hidden}
 .tray{display:flex;gap:9px;padding:0 14px;height:0;overflow:hidden}
@@ -308,6 +315,7 @@ function aiMsg(o) {
   const md = h('div', 'md', marked.parse(A.text), el);
   paint(md);
   if (o.link) { const p = [...md.querySelectorAll('p')].find((x) => x.textContent.includes('excelkospi.ai/login')); const c = h('div', 'lcard', `<span class="av">${SV.av(20)}</span><span><b>엑셀코스피 로그인하고 연결</b><small>excelkospi.ai</small></span><span class="ripple"></span>`); p.replaceWith(c); }
+  if (o.rlink) reportCard(md);
   const marks = (o.marks || []).map(([txt, after]) => wrapText(md, txt, after));
   const st = prepStream(md);
   const thinkDur = o.thinkDur ?? 1.6, cps = o.streamD ? Math.max(o.cps ?? 0, st.N / o.streamD) : (o.cps ?? 450);
@@ -568,7 +576,7 @@ function scenario(o) {
   TYP.push({ s: typeS, d: typeD, send: sendAt, text: o.ask }); SENDS.push(sendAt);
   [...o.ask].forEach((_, i) => { if (i % 2 === 0) cue(typeS + i * typeD / o.ask.length, 'key', .5); }); cue(sendAt, 'send', 1);
   userMsg(sendAt + .05, o.ask);
-  const m = aiMsg({ at: sendAt + .45, idx: o.idx, label: o.think, tools: o.tools, thinkDur: o.thinkDur ?? 1.6, cps: o.cps, streamD: o.streamD ?? 2.2, marks: o.marks, link: o.link });
+  const m = aiMsg({ at: sendAt + .45, idx: o.idx, label: o.think, tools: o.tools, thinkDur: o.thinkDur ?? 1.6, cps: o.cps, streamD: o.streamD ?? 2.2, marks: o.marks, link: o.link, rlink: o.rlink });
   callout(m.at + .2, m.doneAt + 1.1, { hd: '응답 시간', time: true, s: '실제로 걸린 시간', b: m.sec.toFixed(1) + '초', n: '기다리는 시간은 빨리 감기로 줄였어요', countD: Math.max(.4, m.thinkDur - 1.0) });
   let t = m.s1 + .35;
   for (const r of o.reads) {
@@ -588,7 +596,66 @@ const Q = (md, sel, txt) => [...md.querySelectorAll(sel)].find((e) => e.textCont
 const NX = (el, sel) => { let e = el.nextElementSibling; while (e && !e.matches(sel)) e = e.nextElementSibling; return e; };
 const PS = (md, txt) => [...md.querySelectorAll('p')].find((p) => p.querySelector('strong') && p.querySelector('strong').textContent.includes(txt));
 
-scenario({
+// ---------- 2-1. 한 장 리포트 ----------
+// 자산 점검 답 끝의 리포트 링크를 눌러 폰 안 브라우저로 연다. 릴리스가 안 되면 false 로 끈다.
+const REPORT_SCENE = true;
+const REPORT_IMG = 'assets/report.jpg';   // 390px 폭 리포트 전체 캡처(배율 3)
+const REPORT_H = 2354;                     // 캡처의 CSS 높이
+const REPORT_STOPS = [0, 760, 1440];       // 머리와 핵심 숫자, 종목·업종 비중, 쏠림 진단과 줄일 금액
+// 답의 리포트 주소는 길어서 폰 화면을 덮으므로 회원 연결 링크처럼 카드로 바꿔 보여 준다.
+function reportCard(md) {
+  const a = [...md.querySelectorAll('a')].find((x) => x.href.includes('/report/#'));
+  const host = a ? a.closest('p,li') : [...md.querySelectorAll('p,li')].find((x) => x.textContent.includes('/report/#'));
+  if (!host) return null;
+  const c = h('div', 'lcard rp', `<span class="av">${SV.av(20)}</span><span><b>한 장 리포트 열기</b><small>excelkospi.github.io</small></span><span class="ripple"></span>`);
+  if (a) a.remove(); else host.childNodes.forEach((n) => { if (n.nodeType === 3) n.nodeValue = n.nodeValue.replace(/https?:\/\/\S*\/report\/#\S*/, ''); });
+  if (host.textContent.replace(/[\s:()·.,-]/g, '').length < 4) host.replaceWith(c); else host.after(c);
+  return c;
+}
+function reportBeat(m) {
+  const S = T;
+  nextHead({ start: S, label: '02 · 한 장 리포트', lines: ['그래프로 보는', '<span class="mark">한 장 리포트</span>'], sub: '자산 점검 답 끝의 링크를 열면<br>비중, 업종, 쏠림, 줄일 금액을 그래프로', tools: [] });
+  const card = m.md.querySelector('.lcard.rp');
+  let tOpen = S + .9;
+  if (card) {
+    const t = S + .2, els = () => [card];
+    SCR.push({ t, els });
+    cam(t, .7, READ(els, ZR, t));
+    const tap = t + 1.3, rp = card.querySelector('.ripple');
+    cue(tap, 'tick2', .8);
+    U.push((tt) => { const q = pr(tt, tap, .7, E.out); rp.style.transform = `translate(-50%,-50%) scale(${q * 36})`; rp.style.opacity = tt >= tap ? 1 - q : 0; });
+    tOpen = tap + .45;
+  }
+  const ov = h('div', 'rv', '');
+  screen.insertBefore(ov, screen.querySelector('.homebar'));
+  h('div', 'bar', '<span class="url"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6A736E" stroke-width="2.6" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><b>excelkospi.github.io</b>/asset-manager-mcp/report</span>', ov);
+  const vp = h('div', 'vp', '', ov);
+  const im = h('img', '', null, vp); im.src = REPORT_IMG;
+  // 멈춤 세 곳: 열리고 1.6초, 스크롤 0.9초마다 1.7초, 마지막 1.9초
+  const HOLD = [1.6, 1.7, 1.9], MOVE = .9;
+  const at = [tOpen + .5]; for (let i = 1; i < REPORT_STOPS.length; i++) at.push(at[i - 1] + HOLD[i - 1] + MOVE);
+  const tClose = at[at.length - 1] + HOLD[HOLD.length - 1];
+  cue(tOpen, 'whoosh', .5); cue(tOpen + .35, 'pop', .5);
+  at.slice(1).forEach((x) => cue(x - MOVE, 'whoosh', .25));
+  cue(tClose, 'whoosh', .4);
+  // 폰 윗부분(주소창과 리포트)이 보이도록 다음 장면과 같은 배율로 맞춘다
+  const Z = ZW;
+  cam(tOpen - .2, .8, () => ({ wx: PCX, wy: 95 + 540 / Z, z: Z, fx: pfx(Z), fy: 540 }));
+  callout(tOpen + .6, tClose - .2, { hd: '한 장 리포트', s: '답 끝의 링크로 여는 리포트', b: '그래프 한 장', x: '비중, 업종, 쏠림, 줄일 금액', count: false, mid: true });
+  U.push((t) => {
+    const v = t >= tOpen && t < tClose + .5; ov.style.display = v ? 'block' : 'none'; if (!v) return;
+    const pin = pr(t, tOpen, .5, E.out), pout = pr(t, tClose, .45, E.in);
+    ov.style.transform = `translateY(${(1 - pin + pout) * 100}%)`;
+    const k = vp.clientWidth / 390;
+    let y = REPORT_STOPS[0];
+    for (let i = 1; i < REPORT_STOPS.length; i++) y = lerp(y, REPORT_STOPS[i], pr(t, at[i] - MOVE, MOVE, E.inOut));
+    im.style.transform = `translateY(${-Math.min(y * k, REPORT_H * k - vp.clientHeight)}px)`;
+  });
+  T = tClose + .55;
+}
+
+const M02 = scenario({
+  rlink: true,
   bg: '#BCE3F7', hd: '에이전트 계산', label: '02 · 자산 점검', lines: ['내 자산을', '<span class="mark">한 번에</span> 점검'], sub: '비중, 자산 배분, 업종, 손익,<br>쏠림 진단까지', tools: ['get_asset_overview'],
   ask: '내 자산 점검해 줘', idx: 2, think: '자산을 계산하는 중', cps: 430,
   marks: [['1.33억 원', '총자산'], ['-620만 원 (-4.62%)', '오늘 손익'], ['40.2%', '쏠림 진단'], ['35.5%', '쏠림 진단'], ['83.3%', '쏠림 진단'], ['75.7%', '쏠림 진단'], ['약 1,356만 원어치(77주)']],
@@ -600,6 +667,7 @@ scenario({
     { els: (md) => [Q(md, 'li', '77주')], z: 2.0, hold: 2.2, marks: [6], co: { s: '삼성전자 비중 30%까지', b: '77주', x: '약 1,356만 원어치 줄이기' } },
   ],
 });
+if (REPORT_SCENE) reportBeat(M02);
 scenario({
   bg: '#FFE68F', hd: '에이전트 계산', label: '03 · 리밸런싱', lines: ['목표 비중까지', '<span class="mark">사고팔 금액</span>'], sub: '종목별 조정 금액과 주식 수,<br>환전이 필요한 금액까지', tools: ['rebalance_to_target'],
   ask: '삼성전자 25%, SK하이닉스 20%, 엔비디아 15%, SCHD 20%, 현대차 10%, 현금 10%로 맞추려면?', idx: 3, think: '조정 금액을 계산하는 중', typeD: 2.0, cps: 380,
@@ -612,10 +680,10 @@ scenario({
 scenario({
   bg: '#D8CFF8', hd: '에이전트 계산', label: '04 · 배당', lines: ['1년 배당금과', '<span class="mark">배당 목표</span>'], sub: '최근 1년 실제 지급 배당,<br>세후 월 배당 목표와 10년 계산', tools: ['get_dividend_plan'],
   ask: '배당금 1년에 얼마야? 세후 월 100만 원 받으려면? 매달 50만 원씩 넣으면 10년 뒤는?', idx: 4, think: '배당을 계산하는 중', typeD: 1.8, cps: 460,
-  marks: [['세후 281만 원'], ['10년 뒤  자산 2.26억 원   세후 월 배당 41만 원']],
+  marks: [['세후 281만 원'], ['10년 뒤  2.27억 원   41만 원']],
   reads: [
-    { els: (md) => [PS(md, '연 배당금'), NX(PS(md, '연 배당금'), 'ul')], z: 1.95, hold: 2.2, marks: [0], co: { s: '세후 연 배당', b: '281만 원', x: '월평균 23만 원' } },
-    { els: (md) => [PS(md, '배당 스노우볼'), NX(PS(md, '배당 스노우볼'), 'pre')], z: 1.7, hold: 2.6, marks: [1], co: { s: '매달 50만 원씩 10년', b: '월 41만 원', x: '세후 배당, 자산 2.26억 원' } },
+    { els: (md) => [PS(md, '1년 배당금'), NX(PS(md, '1년 배당금'), 'ul')], z: 1.95, hold: 2.2, marks: [0], co: { s: '세후 연 배당', b: '281만 원', x: '월평균 23만 원' } },
+    { els: (md) => [PS(md, '매달 50만 원씩 넣고'), NX(PS(md, '매달 50만 원씩 넣고'), 'pre')], z: 1.7, hold: 2.6, marks: [1], co: { s: '매달 50만 원씩 10년', b: '월 41만 원', x: '세후 배당, 자산 2.27억 원' } },
   ],
 });
 scenario({
@@ -683,13 +751,14 @@ PHONE_OUT = RS;
   T = RS + 6.5;
 }
 // ---------- 끝 화면 ----------
+const ENDPOINT_URL = 'https://worker-asset-assistant-8b9075.agent.be-myagent.ai/agent/v1/run';   // 제출한 운영 엔드포인트
 const OS = T;
 {
   const L = h('div', 'layer dk', '', over); L.style.background = '#1E6B41';
   const sh = [[1650, 150, 90, '22px', 0], [1500, 860, 70, '50%', 1], [140, 900, 56, '14px', 2], [980, 90, 44, '50%', 3]].map(([x, y, s, r, ph]) => { const e = h('div', 'shape', '', L); e.style.cssText += `width:${s}px;height:${s}px;border-radius:${r};background:rgba(255,255,255,.12)`; return { e, x, y, ph }; });
   const a = h('div', 'k1', '<span class="ln"><span>직장인 자산관리 비서</span></span>', L); Object.assign(a.style, { top: '315px', fontSize: '120px' });
   const b = h('div', 'k1', '<span class="ln"><span>엑셀코스피를 운영하는 팀 데브티</span></span>', L); Object.assign(b.style, { top: '475px', fontSize: '36px', fontWeight: 700, color: '#9FE0B6', letterSpacing: '-.02em' });
-  const tb = h('table', 'endt', `<tr><td>운영 엔드포인트</td><td style="font-family:D2;letter-spacing:0">https://worker-asset-assistant-8b9075.agent.be-myagent.ai/agent/v1/run</td></tr><tr><td>MCP 서버 소스</td><td style="font-family:D2;letter-spacing:0">https://github.com/excelkospi/asset-manager-mcp</td></tr><tr><td style="border-bottom:1px solid rgba(255,255,255,.22)">데이터</td><td style="border-bottom:1px solid rgba(255,255,255,.22)">엑셀코스피 excelkospi.ai</td></tr>`, L);
+  const tb = h('table', 'endt', `<tr><td>운영 엔드포인트</td><td style="font-family:D2;letter-spacing:0">${ENDPOINT_URL}</td></tr><tr><td>MCP 서버 소스</td><td style="font-family:D2;letter-spacing:0">https://github.com/excelkospi/asset-manager-mcp</td></tr><tr><td style="border-bottom:1px solid rgba(255,255,255,.22)">데이터</td><td style="border-bottom:1px solid rgba(255,255,255,.22)">엑셀코스피 excelkospi.ai</td></tr>`, L);
   Object.assign(tb.style, { position: 'absolute', left: '150px', top: '585px', borderCollapse: 'collapse', color: '#fff' });
   const rows = [...tb.querySelectorAll('tr')];
   cue(OS + .1, 'whoosh', .7); cue(OS + .35, 'chord', 1); rows.forEach((_, i) => cue(OS + .9 + i * .15, 'pop', .5));
