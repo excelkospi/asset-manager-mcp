@@ -18,7 +18,7 @@
   <table style="position:absolute;left:72px;bottom:56px;width:560px;border-collapse:collapse;color:#fff;font-size:15px">
     <tr><td style="padding:9px 0;border-top:1px solid rgba(255,255,255,.22);width:128px;opacity:.7">팀 이름</td><td style="padding:9px 0;border-top:1px solid rgba(255,255,255,.22);font-weight:700">데브티 (엑셀코스피 운영)</td></tr>
     <tr><td style="padding:9px 0;border-top:1px solid rgba(255,255,255,.22);opacity:.7">작품명</td><td style="padding:9px 0;border-top:1px solid rgba(255,255,255,.22);font-weight:700">직장인 자산관리 비서</td></tr>
-    <tr><td style="padding:9px 0;border-top:1px solid rgba(255,255,255,.22);opacity:.7">운영 엔드포인트</td><td style="padding:9px 0;border-top:1px solid rgba(255,255,255,.22);font-family:D2Coding,monospace;font-size:13.5px">worker-asset-assistant-8b9075.agent.be-myagent.ai<br>/agent/v1/run</td></tr>
+    <tr><td style="padding:9px 0;border-top:1px solid rgba(255,255,255,.22);opacity:.7">운영 엔드포인트</td><td style="padding:9px 0;border-top:1px solid rgba(255,255,255,.22);font-family:D2Coding,monospace;font-size:13.5px">worker-asset-assistant-700195.agent.be-myagent.ai<br>/agent/v1/run</td></tr>
     <tr><td style="padding:9px 0;border-top:1px solid rgba(255,255,255,.22);border-bottom:1px solid rgba(255,255,255,.22);opacity:.7">MCP 서버 소스</td><td style="padding:9px 0;border-top:1px solid rgba(255,255,255,.22);border-bottom:1px solid rgba(255,255,255,.22);font-family:D2Coding,monospace;font-size:13.5px">github.com/excelkospi/asset-manager-mcp</td></tr>
   </table>
   <img alt="직장인 자산관리 비서 대화 화면" src="img/cover.png" style="position:absolute;right:64px;top:56px;width:500px;height:608px;object-fit:cover;object-position:top;border-radius:12px;border:1px solid rgba(255,255,255,.3)">
@@ -112,7 +112,7 @@
     <tr><th style="width:170px">기능</th><th style="width:360px">이렇게 말하면</th><th>결과</th></tr>
     <tr><td>자산 등록</td><td>잔고 캡처 첨부(여러 장), 「삼성전자 300주 평단 71,000원」</td><td>계좌별 종목, 수량, 평단, 예수금 표와 등록 확인</td></tr>
     <tr><td>엑셀코스피 불러오기</td><td>「엑셀코스피 자산 불러와 줘」</td><td>로그인 링크, 연결 뒤 보유 종목 목록</td></tr>
-    <tr><td>내 자산 현황</td><td>「내 자산 보여 줘」</td><td>총자산, 오늘·누적 손익, 코스피·나스닥·S&amp;P500 대비 오늘 수익률, 자산 비중·자산 배분·업종 막대그래프, 오늘 등락, 손익 랭킹</td></tr>
+    <tr><td>내 자산 현황</td><td>「내 자산 보여 줘」</td><td>총자산, 오늘·누적 손익, 코스피·나스닥·S&amp;P500 대비 오늘 수익률, 자산 비중·자산 배분·업종 막대그래프, 오늘 등락, 손익 랭킹, 한 장 리포트 링크</td></tr>
     <tr><td>쏠림 진단</td><td>「한쪽에 너무 몰렸어?」</td><td>한 종목 30%, 상위 3종목 70%, 업종 50%, 코인 20% 기준을 넘는 항목, 실질 종목 수, 기준까지 줄일 금액과 주식 수</td></tr>
     <tr><td>목표 비중 리밸런싱</td><td>「삼성전자 25%, 현금 10%로 맞추려면?」</td><td>종목별 지금·목표 비중, 사고팔 금액과 주식 수, 매수·매도 합계</td></tr>
     <tr><td>배당금</td><td>「배당금 얼마야? 월 100만 원 받으려면?」</td><td>연 배당 세전·세후, 월별 지급 막대그래프, 목표까지 필요한 금액, 배당 재투자 1·3·5·10년 뒤 자산</td></tr>
@@ -139,7 +139,7 @@
     <div class="arr" style="position:absolute;left:206px;top:124px;width:44px;height:2px;background:var(--g)"></div>
     <div class="card dark" style="position:absolute;left:256px;top:0;width:300px;height:250px;padding:20px 22px">
       <div class="lbl" style="color:#9FE0B6">에이전트</div>
-      <div style="font-size:18px;font-weight:800">직장인 자산관리 비서 v1.2</div>
+      <div style="font-size:18px;font-weight:800">직장인 자산관리 비서 v1.3</div>
       <ul style="list-style:none;margin-top:12px;font-size:14.5px;line-height:1.55;opacity:.92">
         <li>모델: claude-opus-5-5 (빌더 운영자 제공)</li>
         <li>잔고 캡처 판독, 여러 장 합치기</li>
@@ -151,7 +151,7 @@
     <div style="position:absolute;left:562px;top:124px;width:44px;height:2px;background:var(--g)"></div>
     <div class="card g" style="position:absolute;left:612px;top:0;width:300px;height:250px;padding:20px 22px">
       <div class="lbl" style="color:var(--g)">MCP 도구</div>
-      <div style="font-size:18px;font-weight:800">asset-manager MCP v1.2</div>
+      <div style="font-size:18px;font-weight:800">asset-manager MCP v1.3</div>
       <ul style="list-style:none;margin-top:12px;font-size:14.5px;line-height:1.55;color:var(--ink2)">
         <li>도구 11개, 모두 읽기 전용</li>
         <li>Git 소스 빌드로 빌더에 배포</li>
@@ -181,7 +181,7 @@
   <h2>도구 11개 중 계산 도구 6개를 새로 작성</h2>
   <table class="t tight" style="margin-top:20px;font-size:14.5px">
     <tr><th style="width:250px">도구</th><th>하는 일</th><th style="width:290px">데이터</th><th style="width:92px" class="c">구분</th></tr>
-    <tr><td><code>get_asset_overview</code></td><td>원화 합산 자산 현황, 막대그래프, 쏠림 진단</td><td>시세, 환율, 지수, 업종 분류</td><td class="c"><span class="tag">새로 작성</span></td></tr>
+    <tr><td><code>get_asset_overview</code></td><td>원화 합산 자산 현황, 막대그래프, 쏠림 진단, 한 장 리포트 주소</td><td>시세, 환율, 지수, 업종 분류</td><td class="c"><span class="tag">새로 작성</span></td></tr>
     <tr><td><code>rebalance_to_target</code></td><td>목표 비중까지 종목별 매수·매도 금액과 주식 수</td><td>시세, 환율</td><td class="c"><span class="tag">새로 작성</span></td></tr>
     <tr><td><code>get_dividend_plan</code></td><td>연·월 배당 세전·세후, 배당 목표, 재투자 계산</td><td>최근 1년 실지급 배당</td><td class="c"><span class="tag">새로 작성</span></td></tr>
     <tr><td><code>get_holdings_news</code></td><td>보유 종목별 오늘 등락과 사건·뉴스</td><td>종목 브리핑</td><td class="c"><span class="tag">새로 작성</span></td></tr>
@@ -200,10 +200,10 @@
 <!-- 3. 결과 화면: 자산 현황 -->
 <section class="s">
   <div class="top"><span class="cell">3</span><span class="sec">기능과 구성 · 실행 결과</span></div>
-  <h2>「내 자산 점검해 줘」 한 번에 비중 막대그래프와 쏠림 진단</h2>
+  <h2>「내 자산 점검해 줘」 한 번에 자산 점검과 한 장 리포트</h2>
   <div class="row" style="margin-top:22px;gap:24px">
     <figure style="flex:1"><div class="lbl">요약, 시장 비교, 자산 비중</div><img class="shot" alt="자산 현황 요약과 비중" src="img/overview-top.png" style="width:100%;height:466px;object-fit:contain;object-position:top;background:#F7F8F7"></figure>
-    <figure style="flex:1"><div class="lbl">쏠림 진단과 기준까지 줄일 금액</div><img class="shot" alt="쏠림 진단" src="img/overview-risk.png" style="width:100%;height:466px;object-fit:contain;object-position:top;background:#F7F8F7"></figure>
+    <figure style="flex:1"><div class="lbl">답 끝 링크로 여는 한 장 리포트: 비중, 업종, 쏠림, 줄일 금액</div><img class="shot" alt="한 장 리포트" src="img/report.png" style="width:100%;height:466px;object-fit:cover;object-position:top;background:#F7F8F7"></figure>
   </div>
   <div class="foot"><span><b>직장인 자산관리 비서</b> · 팀 데브티</span><span>9</span></div>
 </section>
@@ -223,10 +223,11 @@
 <section class="s">
   <div class="top"><span class="cell">3</span><span class="sec">기능과 구성 · 개인정보와 운영</span></div>
   <h2>모든 도구 읽기 전용, 보유 종목은 서버에 저장하지 않음</h2>
-  <table class="t big" style="margin-top:28px;font-size:17px">
+  <table class="t big b7" style="margin-top:24px;font-size:16.5px">
     <tr><th style="width:230px">항목</th><th>처리</th></tr>
     <tr><td>주문과 계좌</td><td>MCP 도구 11개 모두 읽기 전용이다. 주문, 이체, 증권사 계좌 연결을 하지 않는다.</td></tr>
     <tr><td>등록 자산</td><td>MCP 서버는 요청마다 받은 보유 종목으로 계산하고 버린다. 대화 이어 쓰기는 빌더 세션 컨텍스트가 맡는다.</td></tr>
+    <tr><td>한 장 리포트</td><td>계산한 숫자는 리포트 주소의 # 뒤에만 담긴다. # 뒤는 어느 서버로도 전송되지 않아 보유 자산이 저장되지 않는다.</td></tr>
     <tr><td>캡처 속 개인정보</td><td>캡처에 보이는 계좌번호와 이름은 답에 옮겨 적지 않고 「국내 계좌」, 「미국 계좌」로 부른다.</td></tr>
     <tr><td>투자 권유</td><td>특정 종목을 사거나 팔라고 하지 않는다. 쏠림과 리밸런싱은 기준에 맞출 때 필요한 금액으로만 말한다.</td></tr>
     <tr><td>엑셀코스피 회원 연결</td><td>엑셀코스피 로그인 화면에서 이용자가 직접 「연결」을 눌러야 열리고, 보유 종목은 읽기만 한다.</td></tr>
@@ -249,7 +250,7 @@
       </table>
     </div>
     <div style="flex:1;display:flex;flex-direction:column;gap:12px">
-<pre class="code"><span class="h">POST</span> https://worker-asset-assistant-8b9075.agent.be-myagent.ai
+<pre class="code"><span class="h">POST</span> https://worker-asset-assistant-700195.agent.be-myagent.ai
      /agent/v1/run
 <span class="h">x-api-key:</span> <span class="c">&lt;심사용 API 키&gt;</span>
 <span class="h">Content-Type:</span> application/json
@@ -280,7 +281,7 @@
     <tr><th style="width:52px" class="c">번호</th><th style="width:470px">입력</th><th>기대 결과</th></tr>
     <tr><td class="c">1</td><td>「내 자산 보여 줘」 (자산 등록 전)</td><td>도구를 부르지 않고, 잔고 캡처를 올리거나 글로 알려 달라는 안내</td></tr>
     <tr><td class="c">2</td><td>시연용 잔고 캡처 2장 첨부 + 「잔고 화면 캡처예요. 보유 종목 정리해 줘」</td><td>국내 계좌 3종목, 미국 계좌 2종목, 예수금 합계 5,000,000원 표와 등록 확인 질문</td></tr>
-    <tr><td class="c">3</td><td>「내 자산 점검해 줘」</td><td>총자산, 비중 막대그래프, 쏠림 진단(삼성전자·SK하이닉스 한 종목 쏠림, 상위 3종목, 전기·전자 업종), 줄일 금액과 주식 수</td></tr>
+    <tr><td class="c">3</td><td>「내 자산 점검해 줘」</td><td>총자산, 비중 막대그래프, 쏠림 진단(삼성전자·SK하이닉스 한 종목 쏠림, 상위 3종목, 전기·전자 업종), 줄일 금액과 주식 수, 한 장 리포트 링크</td></tr>
     <tr><td class="c">4</td><td>「삼성전자 25%, SK하이닉스 20%, 엔비디아 15%, SCHD 20%, 현대차 10%, 현금 10%로 맞추려면?」</td><td>종목별 지금·목표 비중, 사고팔 금액과 주식 수, 매수·매도 합계</td></tr>
     <tr><td class="c">5</td><td>「배당금 1년에 얼마야? 세후 월 100만 원 받으려면? 매달 50만 원씩 넣으면 10년 뒤는?」</td><td>연 배당 세전·세후, 월별 막대그래프, 목표까지 필요한 금액, 1·3·5·10년 재투자 계산</td></tr>
     <tr><td class="c">6</td><td>「내 종목 뉴스랑 이번 주 일정 알려 줘」</td><td>보유 종목별 등락과 뉴스, 7일 안 실적·배당 일정</td></tr>

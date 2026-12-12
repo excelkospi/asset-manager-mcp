@@ -30,9 +30,10 @@
     <tr><th style="width:104px">구분</th><th style="width:330px">항목</th><th>내용</th></tr>
     <tr><td><span class="tag" style="color:var(--mute);background:#F2F4F3;border-color:var(--line)">기존</span></td><td>엑셀코스피 서비스와 데이터</td><td>시세, 환율, 지수, 업종 분류, 최근 1년 실지급 배당, 종목 뉴스·사건, 경제·기업 일정, 공포탐욕 지수, 이용자 매매 흐름, 채팅방 분위기, 예적금 금리, 아파트 실거래가. 팀이 2026년 5월부터 운영하며 공개 API와 공개 MCP로 읽는다.</td></tr>
     <tr><td><span class="tag" style="color:var(--mute);background:#F2F4F3;border-color:var(--line)">기존</span></td><td>엑셀코스피 「내 자산」과 회원 연결</td><td>「내 자산」은 보유 종목을 직접 입력하거나 잔고 캡처로 등록하는 엑셀코스피 기능이다. 회원 연결은 로그인 링크와 연결 코드로 보유 종목을 읽는다. 이번에는 연결 화면 문구에서 특정 비서 이름을 빼고 「AI 비서」로 바꿨고, 로그인한 뒤 연결 화면으로 돌아오지 않던 경로를 고쳤다.</td></tr>
-    <tr><td><span class="tag">새로 만듦</span></td><td>직장인 자산관리 비서 Agent</td><td>Be My Agent 빌더 흐름(채팅 입력, 세션 컨텍스트, 에이전트, MCP 도구, 채팅 출력)과 지시문. 2026년 12월 11일 제작, v1.2 운영.</td></tr>
+    <tr><td><span class="tag">새로 만듦</span></td><td>직장인 자산관리 비서 Agent</td><td>Be My Agent 빌더 흐름(채팅 입력, 세션 컨텍스트, 에이전트, MCP 도구, 채팅 출력)과 지시문. 2026년 12월 11일 제작, 12월 12일 v1.3 운영.</td></tr>
     <tr><td><span class="tag">새로 만듦</span></td><td>대화 중 잔고 캡처 판독 규칙</td><td>에이전트 지시문에 정한 규칙이다. 대화에 올린 캡처 여러 장을 모델이 계좌별로 읽고, 같은 종목은 수량을 합치고 평단은 수량 가중 평균하며, 등록 전에 표로 확인받는다.</td></tr>
     <tr><td><span class="tag">새로 만듦</span></td><td>asset-manager MCP 서버</td><td>Node.js 기본 모듈만 쓴 Streamable HTTP MCP 서버. 도구 11개 중 계산 도구 6개(<code>get_asset_overview</code>, <code>rebalance_to_target</code>, <code>get_dividend_plan</code>, <code>get_holdings_news</code>, <code>get_holdings_schedule</code>, <code>get_investor_mood</code>)를 새로 작성했다.</td></tr>
+    <tr><td><span class="tag">새로 만듦</span></td><td>한 장 리포트 화면</td><td>자산 점검 결과를 그래프 한 장으로 그리는 정적 페이지(<code>docs/report/</code>). 숫자는 주소의 # 뒤에서 읽고 같은 기준으로 다시 계산한다. GitHub Pages로 연다.</td></tr>
     <tr><td><span class="tag">새로 만듦</span></td><td>계산 공식</td><td>시장별 시세와 환율로 원화 합산, 자산 비중·자산 배분·업종 막대그래프, 쏠림 기준(한 종목 30%, 상위 3종목 70%, 업종 50%, 코인 20%), 실질 종목 수(1/HHI), 목표 비중 조정 금액, 배당소득세 15.4% 세후 배당, 배당 재투자 계산.</td></tr>
     <tr class="sub"><td style="border-bottom:0"><span class="tag" style="color:var(--mute);background:#F2F4F3;border-color:var(--line)">연결</span></td><td style="border-bottom:0">엑셀코스피 공개 MCP 도구 5개</td><td style="border-bottom:0"><code>import_excelkospi_assets</code>, <code>get_stock_brief</code>, <code>get_market_briefing</code>, <code>get_savings_rates</code>, <code>get_apartment_price</code>는 엑셀코스피 공개 MCP 도구를 이 서버에서 그대로 부른다.</td></tr>
   </table>
@@ -52,6 +53,7 @@
     <tr><td>예적금 금리</td><td>은행연합회·저축은행중앙회 비교공시, 엑셀코스피 수집</td><td>공개 공시 자료, 출처 표시</td></tr>
     <tr><td>아파트 실거래가</td><td>국토교통부 실거래가 공개시스템, 엑셀코스피 수집</td><td>공공데이터 이용 허락 범위, 출처 표시</td></tr>
     <tr><td>시연용 잔고 캡처</td><td>팀이 만든 가상 증권사 화면(<code>samples/acct.html</code>)</td><td>실제 증권사 화면, 상표, 실계좌 정보를 쓰지 않음</td></tr>
+    <tr><td>한 장 리포트 화면 호스팅</td><td>GitHub Pages (<code>excelkospi.github.io</code>)</td><td>GitHub 이용약관</td></tr>
     <tr><td>시연 채팅 화면</td><td>팀 작성(<code>demo/</code>), Markdown 표시에 marked</td><td>marked MIT 라이선스</td></tr>
     <tr><td>시연 영상 배경 음악과 효과음</td><td>팀이 코드로 합성(<code>demo/video/audio.mjs</code>), 외부 음원 없음</td><td>팀 저작물</td></tr>
     <tr><td style="border-bottom:0">글꼴</td><td style="border-bottom:0">Pretendard, D2Coding</td><td style="border-bottom:0">SIL Open Font License 1.1</td></tr>
@@ -67,6 +69,7 @@
     <tr><th style="width:230px">항목</th><th>처리</th></tr>
     <tr><td>주문과 계좌</td><td>MCP 도구 11개 모두 읽기 전용이다. 주문, 이체, 증권사 계좌 연결을 하지 않는다.</td></tr>
     <tr><td>등록 자산</td><td>MCP 서버는 요청마다 받은 보유 종목으로 계산하고 버린다. 대화 이어 쓰기는 빌더 세션 컨텍스트가 맡는다.</td></tr>
+    <tr><td>한 장 리포트</td><td>계산한 숫자는 리포트 주소의 # 뒤에만 담긴다. # 뒤는 서버로 전송되지 않아 보유 자산이 저장되지 않는다.</td></tr>
     <tr><td>캡처 속 개인정보</td><td>캡처에 보이는 계좌번호와 이름은 답에 옮겨 적지 않는다.</td></tr>
     <tr><td>엑셀코스피 회원 연결</td><td>엑셀코스피 로그인 화면에서 이용자가 직접 「연결」을 눌러야 열리고, 보유 종목은 읽기만 한다.</td></tr>
     <tr><td>취약점 검사</td><td>빌더 릴리스 검사에서 기본 이미지의 npm 취약점이 나와, 실행에 필요 없는 npm, yarn, corepack을 이미지에서 지우고 다시 통과했다.</td></tr>

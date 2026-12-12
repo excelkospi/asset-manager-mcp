@@ -43,6 +43,7 @@ table.t td.nw{white-space:nowrap}
 table.t tr.sub td{background:#FAFBFA}
 table.t.big td{padding:20px 14px;line-height:1.55}
 table.t.big th{padding:11px 14px;font-size:15px}
+table.t.big.b7 td{padding:15px 14px}
 table.t.goal td:nth-child(2){font-weight:700;color:var(--ink)}
 .shot{border:1px solid var(--line);border-radius:10px;display:block;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.02)}
 .src{font-size:13px;color:var(--mute);line-height:1.4}
