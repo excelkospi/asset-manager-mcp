@@ -29,7 +29,7 @@
   <table class="t tight" style="margin-top:20px;font-size:14.5px">
     <tr><th style="width:104px">구분</th><th style="width:330px">항목</th><th>내용</th></tr>
     <tr><td><span class="tag" style="color:var(--mute);background:#F2F4F3;border-color:var(--line)">기존</span></td><td>엑셀코스피 서비스와 데이터</td><td>시세, 환율, 지수, 업종 분류, 최근 1년 실지급 배당, 종목 뉴스·사건, 경제·기업 일정, 공포탐욕 지수, 이용자 매매 흐름, 채팅방 분위기, 예적금 금리, 아파트 실거래가. 팀이 2026년 5월부터 운영하며 공개 API와 공개 MCP로 읽는다.</td></tr>
-    <tr><td><span class="tag" style="color:var(--mute);background:#F2F4F3;border-color:var(--line)">기존</span></td><td>엑셀코스피 「내 자산」과 회원 연결</td><td>「내 자산」은 보유 종목을 직접 입력하거나 잔고 캡처로 등록하는 엑셀코스피 기능이다. 회원 연결은 로그인 링크와 연결 코드로 보유 종목을 읽는다. 이번에는 연결 화면 문구에서 특정 비서 이름을 빼고 「AI 비서」로 바꿨다.</td></tr>
+    <tr><td><span class="tag" style="color:var(--mute);background:#F2F4F3;border-color:var(--line)">기존</span></td><td>엑셀코스피 「내 자산」과 회원 연결</td><td>「내 자산」은 보유 종목을 직접 입력하거나 잔고 캡처로 등록하는 엑셀코스피 기능이다. 회원 연결은 로그인 링크와 연결 코드로 보유 종목을 읽는다. 이번에는 연결 화면 문구에서 특정 비서 이름을 빼고 「AI 비서」로 바꿨고, 로그인한 뒤 연결 화면으로 돌아오지 않던 경로를 고쳤다.</td></tr>
     <tr><td><span class="tag">새로 만듦</span></td><td>직장인 자산관리 비서 Agent</td><td>Be My Agent 빌더 흐름(채팅 입력, 세션 컨텍스트, 에이전트, MCP 도구, 채팅 출력)과 지시문. 2026년 12월 11일 제작, v1.2 운영.</td></tr>
     <tr><td><span class="tag">새로 만듦</span></td><td>대화 중 잔고 캡처 판독 규칙</td><td>에이전트 지시문에 정한 규칙이다. 대화에 올린 캡처 여러 장을 모델이 계좌별로 읽고, 같은 종목은 수량을 합치고 평단은 수량 가중 평균하며, 등록 전에 표로 확인받는다.</td></tr>
     <tr><td><span class="tag">새로 만듦</span></td><td>asset-manager MCP 서버</td><td>Node.js 기본 모듈만 쓴 Streamable HTTP MCP 서버. 도구 11개 중 계산 도구 6개(<code>get_asset_overview</code>, <code>rebalance_to_target</code>, <code>get_dividend_plan</code>, <code>get_holdings_news</code>, <code>get_holdings_schedule</code>, <code>get_investor_mood</code>)를 새로 작성했다.</td></tr>

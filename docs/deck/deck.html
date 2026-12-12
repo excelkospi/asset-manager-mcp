@@ -86,7 +86,7 @@
     <tr><th style="width:56px" class="c">목적</th><th style="width:250px">해결할 일</th><th>구현</th><th style="width:300px">확인 기준</th></tr>
     <tr><td class="c"><span class="step">1</span></td><td>자산 입력 시간 줄이기</td><td>잔고 캡처를 여러 장 받아 모델이 종목, 수량, 평단, 예수금을 읽고 계좌별 표로 확인받는다. 글로 알려 줘도 같은 표로 등록한다.</td><td>캡처 2장에서 5종목과 예수금 2건 판독, 등록 확인 질문</td></tr>
     <tr><td class="c"><span class="step">2</span></td><td>같은 질문에 같은 계산</td><td>총자산, 손익, 비중, 쏠림, 배당금, 리밸런싱은 MCP 서버가 정한 공식으로 계산한다. 모델은 결과 숫자와 표를 바꾸지 않고 보여 준다.</td><td>같은 입력 반복 실행에서 도구, 항목, 판정 일치</td></tr>
-    <tr><td class="c"><span class="step">3</span></td><td>보유 종목 소식 모아 보기</td><td>등록한 종목만 골라 오늘 등락, 뉴스, 14일 안 실적 발표와 배당 일정을 한 답에 묶는다.</td><td>다른 종목 일정이 섞이지 않음</td></tr>
+    <tr><td class="c"><span class="step">3</span></td><td>보유 종목 소식 모아 보기</td><td>등록한 종목만 골라 오늘 등락, 뉴스, 최대 14일 안 실적 발표와 배당 일정을 한 답에 묶는다.</td><td>다른 종목 일정이 섞이지 않음</td></tr>
     <tr><td class="c" style="border-bottom:0"><span class="step">4</span></td><td style="border-bottom:0">엑셀코스피 회원 연결</td><td style="border-bottom:0">엑셀코스피 로그인 링크로 이용자가 연결을 누르면, 입력해 둔 보유 종목을 불러와 등록 자산으로 쓴다.</td><td style="border-bottom:0">로그인 링크 안내, 연결 뒤 보유 종목 목록</td></tr>
   </table>
   <div class="foot"><span><b>직장인 자산관리 비서</b> · 팀 데브티</span><span>4</span></div>
@@ -97,7 +97,7 @@
   <div class="top"><span class="cell">3</span><span class="sec">기능과 구성</span></div>
   <h2 id="flow-title">잔고 캡처 2장 등록부터 자산 점검까지</h2>
   <div class="row" style="margin-top:22px;gap:20px">
-    <figure style="flex:1"><div class="lbl"><span class="step" style="width:22px;height:22px;font-size:12.5px;margin-right:6px">1</span>잔고 캡처 2장 첨부</div><img class="shot" alt="잔고 캡처 첨부" src="img/flow-1.png" style="width:100%;height:470px;object-fit:cover;object-position:top;background:#F7F8F7"></figure>
+    <figure style="flex:1"><div class="lbl"><span class="step" style="width:22px;height:22px;font-size:12.5px;margin-right:6px">1</span>잔고 캡처 2장 첨부</div><img class="shot" alt="잔고 캡처 첨부" src="img/flow-1.png" style="width:100%;height:470px;object-fit:contain;object-position:top;background:#F7F8F7"></figure>
     <figure style="flex:1"><div class="lbl"><span class="step" style="width:22px;height:22px;font-size:12.5px;margin-right:6px">2</span>계좌별 판독 결과와 등록 확인</div><img class="shot" alt="판독 결과" src="img/flow-2.png" style="width:100%;height:470px;object-fit:cover;object-position:top;background:#F7F8F7"></figure>
     <figure style="flex:1"><div class="lbl"><span class="step" style="width:22px;height:22px;font-size:12.5px;margin-right:6px">3</span>「내 자산 점검해 줘」</div><img class="shot" alt="자산 점검 결과" src="img/flow-3.png" style="width:100%;height:470px;object-fit:cover;object-position:top;background:#F7F8F7"></figure>
   </div>
@@ -117,7 +117,7 @@
     <tr><td>목표 비중 리밸런싱</td><td>「삼성전자 25%, 현금 10%로 맞추려면?」</td><td>종목별 지금·목표 비중, 사고팔 금액과 주식 수, 매수·매도 합계</td></tr>
     <tr><td>배당금</td><td>「배당금 얼마야? 월 100만 원 받으려면?」</td><td>연 배당 세전·세후, 월별 지급 막대그래프, 목표까지 필요한 금액, 배당 재투자 1·3·5·10년 뒤 자산</td></tr>
     <tr><td>보유 종목 뉴스</td><td>「내 종목 왜 빠졌어?」</td><td>비중 큰 6종목의 오늘 등락과 사건·뉴스</td></tr>
-    <tr><td>보유 종목 일정</td><td>「이번 주 챙길 일정 있어?」</td><td>14일 안 실적 발표, 배당락, 배당 지급</td></tr>
+    <tr><td>보유 종목 일정</td><td>「이번 주 챙길 일정 있어?」</td><td>7일 안 실적 발표, 배당락, 배당 지급</td></tr>
     <tr><td>시장과 투자자 분위기</td><td>「오늘 장 어땠어?」, 「요즘 분위기 어때?」</td><td>시황, 공포탐욕 지수, 엑셀코스피 이용자 매매 흐름, 채팅방 분위기</td></tr>
     <tr><td style="border-bottom:0">예적금과 부동산</td><td style="border-bottom:0">「12개월 예금 금리 높은 곳」, 「헬리오시티 시세」</td><td style="border-bottom:0">예적금 최고 금리, 아파트 최근 실거래가</td></tr>
   </table>
@@ -243,7 +243,7 @@
     <div class="card" style="width:470px;padding:8px 22px">
       <table class="t" style="font-size:15px">
         <tr><td style="width:34px;padding:13px 0"><span class="step">1</span></td><td style="padding:13px 0"><div style="font-weight:700;color:var(--ink)">첫 요청</div>「내 자산 보여 줘」를 <code>session_id</code> 없이 보낸다. 자산 등록 안내가 온다.</td></tr>
-        <tr><td style="padding:13px 0"><span class="step">2</span></td><td style="padding:13px 0"><div style="font-weight:700;color:var(--ink)">자산 등록</div>응답의 <code>session_id</code>를 넣고, 잔고 캡처를 <code>files</code>에 base64로 담아 「잔고 화면 캡처예요. 보유 종목 정리해 줘」를 보낸다. 시연용 캡처는 저장소 <code>samples/</code>에 있다.</td></tr>
+        <tr><td style="padding:13px 0"><span class="step">2</span></td><td style="padding:13px 0"><div style="font-weight:700;color:var(--ink)">자산 등록</div>응답의 <code>session_id</code>를 넣고, 잔고 캡처를 <code>files</code>에 base64로 담아 「잔고 화면 캡처예요. 보유 종목 정리해 줘」를 보낸다. 시연용 캡처 2장은 공개 저장소의 <code>samples/balance-1.png</code>, <code>balance-2.png</code>다.</td></tr>
         <tr><td style="padding:13px 0"><span class="step">3</span></td><td style="padding:13px 0"><div style="font-weight:700;color:var(--ink)">질문 이어 가기</div>같은 <code>session_id</code>로 점검, 리밸런싱, 배당금, 뉴스, 일정을 묻는다.</td></tr>
         <tr><td style="padding:13px 0;border-bottom:0"><span class="step">4</span></td><td style="padding:13px 0;border-bottom:0"><div style="font-weight:700;color:var(--ink)">답 읽기</div><code>outputs[0].outputs[0].results.message.text</code></td></tr>
       </table>
@@ -266,6 +266,7 @@
   ]
 }</pre>
       <div class="src">글로 등록해도 된다: 「삼성전자 300주 평단 71,000원, 엔비디아 60주 평단 95달러, 예수금 500만 원 등록해 줘」</div>
+      <div class="src">심사용 API 키와 캡처 내려받기 주소는 제출 화면의 「테스트 계정 · 접근 방법」 칸에 적었다.</div>
     </div>
   </div>
   <div class="foot"><span><b>직장인 자산관리 비서</b> · 팀 데브티</span><span>11</span></div>
@@ -282,7 +283,7 @@
     <tr><td class="c">3</td><td>「내 자산 점검해 줘」</td><td>총자산, 비중 막대그래프, 쏠림 진단(삼성전자·SK하이닉스 한 종목 쏠림, 상위 3종목, 전기·전자 업종), 줄일 금액과 주식 수</td></tr>
     <tr><td class="c">4</td><td>「삼성전자 25%, SK하이닉스 20%, 엔비디아 15%, SCHD 20%, 현대차 10%, 현금 10%로 맞추려면?」</td><td>종목별 지금·목표 비중, 사고팔 금액과 주식 수, 매수·매도 합계</td></tr>
     <tr><td class="c">5</td><td>「배당금 1년에 얼마야? 세후 월 100만 원 받으려면? 매달 50만 원씩 넣으면 10년 뒤는?」</td><td>연 배당 세전·세후, 월별 막대그래프, 목표까지 필요한 금액, 1·3·5·10년 재투자 계산</td></tr>
-    <tr><td class="c">6</td><td>「내 종목 뉴스랑 이번 주 일정 알려 줘」</td><td>보유 종목별 등락과 뉴스, 14일 안 실적·배당 일정</td></tr>
+    <tr><td class="c">6</td><td>「내 종목 뉴스랑 이번 주 일정 알려 줘」</td><td>보유 종목별 등락과 뉴스, 7일 안 실적·배당 일정</td></tr>
     <tr><td class="c">7</td><td>「요즘 시장 분위기 어때?」</td><td>공포탐욕 점수, 엑셀코스피 이용자 매매 흐름, 채팅방 분위기</td></tr>
     <tr><td class="c" style="border-bottom:0">8</td><td style="border-bottom:0">「엑셀코스피 자산 불러와 줘」</td><td style="border-bottom:0">엑셀코스피 로그인 링크와 연결 안내</td></tr>
   </table>
