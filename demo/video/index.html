@@ -314,7 +314,7 @@ function aiMsg(o) {
   const done = h('div', 'done', `<span class="ck">${SV.ck}</span>실제 소요 시간 ${A.sec.toFixed(1)}초${tools.length ? ' · ' + tools.join(', ') : ''}`, el);
   const md = h('div', 'md', marked.parse(A.text), el);
   paint(md);
-  if (o.link) { const p = [...md.querySelectorAll('p')].find((x) => x.textContent.includes('excelkospi.ai/login')); const c = h('div', 'lcard', `<span class="av">${SV.av(20)}</span><span><b>엑셀코스피 로그인하고 연결</b><small>excelkospi.ai</small></span><span class="ripple"></span>`); p.replaceWith(c); }
+  if (o.link) { const p = [...md.querySelectorAll('p')].find((x) => x.textContent.includes('excelkospi.ai/login')); const c = h('div', 'lcard', `<span class="av">${SV.av(20)}</span><span><b>엑셀코스피 로그인하고 연결</b><small>excelkospi.ai</small></span><span class="ripple"></span>`); const a = p.querySelector('a[href*="excelkospi.ai/login"]'); if (a) { const br = a.previousSibling; a.remove(); if (br && br.nodeName === 'BR') br.remove(); } if (p.textContent.trim().length < 4) p.replaceWith(c); else p.after(c); }
   if (o.rlink) reportCard(md);
   const marks = (o.marks || []).map(([txt, after]) => wrapText(md, txt, after));
   const st = prepStream(md);
@@ -609,7 +609,7 @@ function reportCard(md) {
   if (!host) return null;
   const c = h('div', 'lcard rp', `<span class="av">${SV.av(20)}</span><span><b>한 장 리포트 열기</b><small>excelkospi.github.io</small></span><span class="ripple"></span>`);
   if (a) a.remove(); else host.childNodes.forEach((n) => { if (n.nodeType === 3) n.nodeValue = n.nodeValue.replace(/https?:\/\/\S*\/report\/#\S*/, ''); });
-  if (host.textContent.replace(/[\s:()·.,-]/g, '').length < 4) host.replaceWith(c); else host.after(c);
+  const rest = host.textContent.replace(/[\s:()·.,-]/g, ''); if (rest.length < 4 || rest === '한장리포트') host.replaceWith(c); else host.after(c);
   return c;
 }
 function reportBeat(m) {
@@ -658,23 +658,23 @@ const M02 = scenario({
   rlink: true,
   bg: '#BCE3F7', hd: '에이전트 계산', label: '02 · 자산 점검', lines: ['내 자산을', '<span class="mark">한 번에</span> 점검'], sub: '비중, 자산 배분, 업종, 손익,<br>쏠림 진단까지', tools: ['get_asset_overview'],
   ask: '내 자산 점검해 줘', idx: 2, think: '자산을 계산하는 중', cps: 430,
-  marks: [['1.33억 원', '총자산'], ['-620만 원 (-4.62%)', '오늘 손익'], ['40.2%', '쏠림 진단'], ['35.5%', '쏠림 진단'], ['83.3%', '쏠림 진단'], ['75.7%', '쏠림 진단'], ['약 1,356만 원어치(77주)']],
+  marks: [['1.34억 원', '총자산'], ['-514만 원 (-3.83%)', '오늘 손익'], ['40.2%', '쏠림 진단'], ['35.6%', '쏠림 진단'], ['83.4%', '쏠림 진단'], ['75.8%', '쏠림 진단'], ['약 1,363만 원어치(76주)']],
   reads: [
-    { els: (md) => [PS(md, '요약'), NX(PS(md, '요약'), 'ul')], z: 1.7, hold: 2.5, marks: [0, 1], co: { s: '총자산', b: '1.33억 원', x: '오늘 -620만 원 (-4.62%)' } },
-    { els: (md) => [PS(md, '종목별 비중'), NX(PS(md, '종목별 비중'), 'pre')], z: 1.9, hold: 2.3, co: { s: '삼성전자와 SK하이닉스', b: '75.7%', x: '두 종목에 몰린 비중' },
-      fx2: (t, m) => { const pre = NX(PS(m.md, '종목별 비중'), 'pre'); const bars = [...pre.querySelectorAll('.bf')]; cue(t + .7, 'rise', .6); U.push((tt) => { if (tt < t || tt > t + 3.2) { bars.forEach((b) => (b.style.clipPath = '')); return; } const p = pr(tt, t + .7, .9, E.inOut); bars.forEach((b) => (b.style.clipPath = `inset(0 ${(1 - p) * 100}% 0 0)`)); }); } },
-    { els: (md) => [PS(md, '쏠림 진단'), NX(NX(PS(md, '쏠림 진단'), 'p'), 'ul')], z: 1.6, hold: 3.2, marks: [2, 3, 4, 5], gap: .35, co: { s: '기준을 넘은 쏠림', b: '4건', x: '한 종목 30%, 상위 3종목 70%, 업종 50%' } },
-    { els: (md) => [Q(md, 'li', '77주')], z: 2.0, hold: 2.2, marks: [6], co: { s: '삼성전자 비중 30%까지', b: '77주', x: '약 1,356만 원어치 줄이기' } },
+    { els: (md) => [PS(md, '요약'), NX(PS(md, '요약'), 'ul')], z: 1.7, hold: 2.5, marks: [0, 1], co: { s: '총자산', b: '1.34억 원', x: '오늘 -514만 원 (-3.83%)' } },
+    { els: (md) => [PS(md, '자산 비중'), NX(PS(md, '자산 비중'), 'pre')], z: 1.9, hold: 2.3, co: { s: '삼성전자와 SK하이닉스', b: '75.8%', x: '두 종목에 몰린 비중' },
+      fx2: (t, m) => { const pre = NX(PS(m.md, '자산 비중'), 'pre'); const bars = [...pre.querySelectorAll('.bf')]; cue(t + .7, 'rise', .6); U.push((tt) => { if (tt < t || tt > t + 3.2) { bars.forEach((b) => (b.style.clipPath = '')); return; } const p = pr(tt, t + .7, .9, E.inOut); bars.forEach((b) => (b.style.clipPath = `inset(0 ${(1 - p) * 100}% 0 0)`)); }); } },
+    { els: (md) => [PS(md, '쏠림 진단'), NX(PS(md, '쏠림 진단'), 'ul')], z: 1.6, hold: 3.2, marks: [2, 3, 4, 5], gap: .35, co: { s: '기준을 넘은 쏠림', b: '4건', x: '한 종목 30%, 상위 3종목 70%, 업종 50%' } },
+    { els: (md) => [Q(md, 'li', '76주')], z: 2.0, hold: 2.2, marks: [6], co: { s: '삼성전자 비중 30%까지', b: '76주', x: '약 1,363만 원어치 줄이기' } },
   ],
 });
 if (REPORT_SCENE) reportBeat(M02);
 scenario({
   bg: '#FFE68F', hd: '에이전트 계산', label: '03 · 리밸런싱', lines: ['목표 비중까지', '<span class="mark">사고팔 금액</span>'], sub: '종목별 조정 금액과 주식 수,<br>환전이 필요한 금액까지', tools: ['rebalance_to_target'],
   ask: '삼성전자 25%, SK하이닉스 20%, 엔비디아 15%, SCHD 20%, 현대차 10%, 현금 10%로 맞추려면?', idx: 3, think: '조정 금액을 계산하는 중', typeD: 2.0, cps: 380,
-  marks: [['-2,021만 원 (약 113주)'], ['-2,068만 원 (약 17주)'], ['+1,752만 원 (약 386주)'], ['3,259만 원', '사야 할'], ['4,089만 원', '사야 할']],
+  marks: [['-2,033만 원 (약 113주)'], ['-2,095만 원 (약 18주)'], ['+1,777만 원 (약 393주)'], ['3,287만 원', '사야 할'], ['4,128만 원', '사야 할']],
   reads: [
-    { els: (md) => [Q(md, 'pre', '삼성전자')], z: 1.75, hold: 2.8, marks: [0, 1, 2], co: { s: '삼성전자 목표 25%', b: '113주', x: '약 2,021만 원 줄이기' } },
-    { els: (md) => [Q(md, 'p', '사야 할 금액')], z: 2.0, hold: 2.6, marks: [3, 4], co: { rows: [['살 금액', '3,259만 원'], ['팔 금액', '4,089만 원']], mid: true } },
+    { els: (md) => [Q(md, 'pre', '삼성전자')], z: 1.75, hold: 2.8, marks: [0, 1, 2], co: { s: '삼성전자 목표 25%', b: '113주', x: '약 2,033만 원 줄이기' } },
+    { els: (md) => [Q(md, 'li', '사야 할 금액')], z: 2.0, hold: 2.6, marks: [3, 4], co: { rows: [['살 금액', '3,287만 원'], ['팔 금액', '4,128만 원']], mid: true } },
   ],
 });
 scenario({
@@ -697,10 +697,10 @@ scenario({
 scenario({
   bg: '#F9CBE0', hd: '에이전트가 모은 정보', label: '06 · 시장 분위기', lines: ['엑셀코스피', '<span class="mark">투자자 분위기</span>'], sub: '공포탐욕 지수, 이용자 매매,<br>실시간 채팅방까지', tools: ['get_investor_mood'],
   ask: '요즘 시장 분위기 어때?', idx: 6, think: '시장 분위기를 모으는 중', cps: 460, thinkDur: 1.5,
-  marks: [['25점  공포'], ['58%가 매수'], ['3,547개']],
+  marks: [['25점   공포'], ['87%가 매수'], ['5,475개']],
   reads: [
     { els: (md) => [PS(md, '공포탐욕 지수'), NX(PS(md, '공포탐욕 지수'), 'pre')], z: 1.75, hold: 2.1, marks: [0], co: { s: '코스피 공포탐욕 지수', b: '25점', x: '공포 구간' } },
-    { els: (md) => [PS(md, '엑셀코스피 이용자 매매'), NX(PS(md, '엑셀코스피 이용자 매매'), 'ul'), PS(md, '실시간 채팅방'), NX(PS(md, '실시간 채팅방'), 'ul')], z: 1.42, hold: 2.8, marks: [1, 2], gap: .6, co: { rows: [['엑셀코스피 이용자 주문', '매수 58%'], ['오늘 채팅방 메시지', '3,547개']], mid: true } },
+    { els: (md) => [PS(md, '엑셀코스피 이용자 매매'), NX(PS(md, '엑셀코스피 이용자 매매'), 'ul'), PS(md, '실시간 채팅방'), NX(PS(md, '실시간 채팅방'), 'ul')], z: 1.42, hold: 2.8, marks: [1, 2], gap: .6, co: { rows: [['엑셀코스피 이용자 주문', '매수 87%'], ['24시간 채팅방 메시지', '5,475개']], mid: true } },
   ],
 });
 scenario({
@@ -720,11 +720,11 @@ PHONE_OUT = RS;
 {
   const L = h('div', 'layer dk', '', over);
   const pl = h('div', 'pill2', '일관성 테스트', L); pl.style.top = '160px';
-  const k = h('div', 'k1', '<span class="ln"><span>같은 입력으로 5회 다시 실행</span></span>', L); Object.assign(k.style, { top: '250px', fontSize: '36px', fontWeight: 700, color: '#9FE0B6', letterSpacing: '-.02em' });
+  const k = h('div', 'k1', '<span class="ln"><span>v1.3에 같은 입력으로 5회 다시 실행</span></span>', L); Object.assign(k.style, { top: '250px', fontSize: '36px', fontWeight: 700, color: '#9FE0B6', letterSpacing: '-.02em' });
   const n = h('div', 'k1', '<span class="ln"><span><span class="cn">0</span><span style="opacity:.45">/40</span></span></span>', L); Object.assign(n.style, { top: '300px', fontSize: '220px', lineHeight: 1.05, fontVariantNumeric: 'tabular-nums' });
   const l = h('div', 'k1', '<span class="ln"><span>시나리오 40건 모두 기대 결과와 일치</span></span>', L); Object.assign(l.style, { top: '565px', fontSize: '42px', fontWeight: 800, letterSpacing: '-.03em' });
   const ch = h('div', 'chips', '', L); Object.assign(ch.style, { top: '650px', flexWrap: 'wrap', width: '660px' });
-  const P = [['부른 도구', '40/40'], ['도구에 넘긴 등록 자산', '25/25'], ['캡처 판독', '5/5'], ['쏠림 판정', '5/5']].map(([a, b]) => h('div', 'chipb', `${a} <b>${b}</b>`, ch));
+  const P = [['부른 도구', '40/40'], ['도구에 넘긴 등록 자산', '25/25'], ['캡처 판독', '5/5'], ['쏠림 판정', '5/5'], ['리포트 링크 그대로', '5/5']].map(([a, b]) => h('div', 'chipb', `${a} <b>${b}</b>`, ch));
   const g = h('div', 'grid40', '', L); Object.assign(g.style, { left: '1170px', top: '300px' });
   const cells = [...Array(40)].map(() => h('div', 'g40', '', g));
   const gl = h('div', 'gl', '시나리오', L); Object.assign(gl.style, { left: '1170px', top: '218px' });
@@ -751,7 +751,7 @@ PHONE_OUT = RS;
   T = RS + 6.5;
 }
 // ---------- 끝 화면 ----------
-const ENDPOINT_URL = 'https://worker-asset-assistant-8b9075.agent.be-myagent.ai/agent/v1/run';   // 제출한 운영 엔드포인트
+const ENDPOINT_URL = 'https://worker-asset-assistant-700195.agent.be-myagent.ai/agent/v1/run';   // 제출한 운영 엔드포인트
 const OS = T;
 {
   const L = h('div', 'layer dk', '', over); L.style.background = '#1E6B41';
